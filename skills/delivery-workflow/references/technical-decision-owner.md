@@ -1,0 +1,7 @@
+# Technical decision owner for a stopped delivery
+
+When the PM cannot solve a consequential technical blocker, the appointed Architect authors the options, reasoning, risks and verification. An appointed oversight owner may collaborate. If no eligible Architect is available, the existing owner identifies the concrete role gap and uses the normal authorized appointment route. A missing chat does not prove that no qualified role exists. Coordination does not transfer technical authorship.
+
+An external user proxy, when used, may relay intent and evidence; it is not a required internal role or technical decision owner. Attribute recommendations to their qualified author. PM retains execution and integration, workers retain implementation within their grants, and QA retains independent verification. These roles can coordinate and report directly without an external proxy.
+
+A consequential handoff identifies sourced facts, action-changing assumptions and their checks, reasoned inferences, the goal, last successful step, first failing or unattempted step, current authority, next owner and required evidence. Preserve actual user/platform approvals and audience constraints. Leave unspecified methods to the qualified executor. If no proposal exists, report the Architect decision as pending; continue independent authorized work. Retain in-flight effects and original operation protections rather than replaying them. Use the applicable [model profiles](../../multi-agent-dev/references/model-profiles.md).

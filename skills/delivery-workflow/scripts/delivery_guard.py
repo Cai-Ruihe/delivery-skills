@@ -9,15 +9,16 @@ from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import stat
 import sys
 import uuid
 
-
 FIELDS = ('project', 'round', 'task', 'revision')
 SUCCESS = {'CURRENT_ASSIGNMENT', 'CONSUMED', 'DUPLICATE', 'CONTINUE', 'INSPECT_ONLY', 'RECONCILED',
-           'TRANSITION_READY', 'WAIT_FOR_CURRENT_QA'}
+           'TRANSITION_READY', 'WAIT_FOR_CURRENT_QA', 'PROJECT_OUTPUT_READY',
+           'USE_PROJECT_LOCAL_OUTPUT', 'OUTPUT_PLAN_ONLY'}
 
 
 class Refused(Exception):
@@ -58,6 +59,12 @@ def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def same_scope(left, right):
+    """Compare source JSON without Python's Boolean/number coercion."""
+    return json.dumps(left, sort_keys=True, allow_nan=False) == json.dumps(
+        right, sort_keys=True, allow_nan=False)
+
+
 def identity(value):
     if not isinstance(value, dict) or not all(nonempty(value.get(k)) for k in ('thread_id', 'host_id')):
         raise Refused('MISSING_EVIDENCE', 'ROLE_BINDING_MISSING')
@@ -76,7 +83,7 @@ def decimal_value(value):
         raise Refused('STOP_AFFECTED', 'CUMULATIVE_COST_UNKNOWN')
 
 
-RELEASE_VERSION = 'delivery-skills-2026-10-30-r1'
+RELEASE_VERSION = 'delivery-skills-2026-12-04-r1'
 
 
 class Context:
@@ -149,6 +156,8 @@ class Context:
         for item in values:
             if not isinstance(item, dict) or not nonempty(item.get('path')) or not nonempty(item.get('sha256')):
                 raise Refused('MISSING_EVIDENCE', 'FIXED_REFERENCE_INVALID')
+            if 'bytes' in item and (type(item['bytes']) is not int or item['bytes'] < 0):
+                raise Refused('MISSING_EVIDENCE', 'REFERENCE_BYTE_COUNT_INVALID')
             path = self.path(item['path'])
             expected = item['sha256'].lower()
             if verify:
@@ -164,12 +173,19 @@ class Context:
         assignment = self.assignment if assignment is None else assignment
         if not isinstance(assignment, dict) or not all(nonempty(assignment.get(k)) for k in FIELDS):
             raise Refused('MISSING_EVIDENCE', 'TASK_BINDING_MISSING')
-        author, qa = identity(assignment.get('author')), identity(assignment.get('qa'))
-        if author['thread_id'] == qa['thread_id']:
+        kind = assignment.get('result_kind', 'product_qa')
+        if kind not in ('product_qa', 'pm_report'):
+            raise Refused('RESULT_KIND_UNKNOWN')
+        author = identity(assignment.get('author'))
+        qa = None if kind == 'pm_report' else identity(assignment.get('qa'))
+        if kind == 'pm_report' and assignment.get('qa') is not None:
+            raise Refused('PM_REPORT_MUST_NOT_ASSIGN_QA')
+        if qa is not None and author['thread_id'] == qa['thread_id']:
             raise Refused('QA_NOT_INDEPENDENT')
         candidates = self.refs(assignment.get('candidate_refs'), required=True)
         inputs = self.refs(assignment.get('input_refs'))
-        return {**{k: assignment[k] for k in FIELDS}, 'author': author, 'qa': qa,
+        return {**({'result_kind': kind} if kind == 'pm_report' else {}),
+                **{k: assignment[k] for k in FIELDS}, 'author': author, 'qa': qa,
                 'candidate_refs': candidates, 'input_refs': inputs}
 
     def pm_authority(self, disposition=None):
@@ -181,8 +197,9 @@ class Context:
         pm = identity(record.get('pm'))
         if (any(record.get('binding', {}).get(k) != active[k] for k in FIELDS)
                 or identity(record.get('author')) != active['author']
-                or identity(record.get('qa')) != active['qa']
-                or pm['thread_id'] == active['qa']['thread_id']):
+                or self.qa_identity(record) != active['qa']
+                or record.get('result_kind', 'product_qa') != self.result_kind()
+                or (active['qa'] is not None and pm['thread_id'] == active['qa']['thread_id'])):
             raise Refused('RECONCILE_PM_AUTHORITY', 'PM_ROLE_BINDING_MISMATCH')
         self.refs([record.get('source_ref')], required=True)
         if disposition is not None:
@@ -202,7 +219,8 @@ class Context:
         active = self.binding()
         if (any(record.get('binding', {}).get(k) != active[k] for k in FIELDS)
                 or identity(record.get('author')) != active['author']
-                or identity(record.get('qa')) != active['qa']):
+                or self.qa_identity(record) != active['qa']
+                or record.get('result_kind', 'product_qa') != self.result_kind()):
             raise Refused('SUPERSEDED', 'TASK_CONTEXT_BINDING_MISMATCH')
         self.pm_authority(record)
         self.refs([record.get('goal_ref')], required=True)
@@ -214,6 +232,8 @@ class Context:
             raise Refused('SUPERSEDED', 'TASK_CONTEXT_RELEASE_MISMATCH')
         scripts = release.get('scripts', {})
         names = ('delivery_guard.py', 'delivery_step.py', 'bound_step.py')
+        if 'workflow_ref' in self.assignment:
+            names += ('workflow_ops.py',)
         if set(scripts) != set(names):
             raise Refused('MISSING_EVIDENCE', 'SAME_RELEASE_SCRIPTS_REQUIRED')
         for name in names:
@@ -230,6 +250,160 @@ class Context:
                 self.path(value, write=mode == 'write')
         return record
 
+    def output_preflight(self, request_path, output_path=None):
+        """Read-only ordinary-output routing from fixed current evidence, not a grant."""
+        q, qr = self.read_json(self.path(request_path))
+        inputs = self.refs(self.assignment.get('input_refs'), required=True)
+        def pin(reference):
+            refs = self.refs([reference], required=True)
+            if any(inputs.get(path) != sha for path, sha in refs.items()):
+                raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_SOURCE_NOT_PINNED_INPUT')
+        pin(qr)
+        def result(decision, reason, **fields):
+            return {'decision': decision, 'reason': reason, 'read_only': True,
+                    'global_stop': False, 'affected': 'this output only',
+                    'writes_or_dispatch': False, 'native_permission_proved': False, **fields}
+        def absolute(raw):
+            if not nonempty(raw) or not Path(raw).is_absolute():
+                raise Refused('HOLD_OUTPUT_ONLY', 'ABSOLUTE_OUTPUT_CONTEXT_REQUIRED')
+            return Path(raw)
+        if q.get('schema') != 'delivery.output-preflight.v1':
+            raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_PREFLIGHT_SCHEMA')
+        subject = q['subject']
+        role = q.get('writer_role', 'author')
+        if role not in ('author', 'pm', 'qa'):
+            raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_ROLE_UNKNOWN')
+        writer = (self.pm_authority() if role == 'pm' else
+                  identity(self.assignment.get('qa' if role == 'qa' else 'author')))
+        if (subject.get('project') != self.assignment.get('project')
+                or identity(subject) != writer):
+            raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_SUBJECT_MISMATCH')
+        project, cwd = absolute(q['project_root']), absolute(subject['cwd'])
+        if not cwd.is_relative_to(project) or not self.root.is_relative_to(project):
+            raise Refused('HOLD_OUTPUT_ONLY', 'PROJECT_OR_CWD_MISMATCH')
+        operation = q['operation']
+        status = operation.get('state')
+        if not nonempty(operation.get('id')):
+            raise Refused('HOLD_OUTPUT_ONLY', 'ORIGINAL_OPERATION_ID_REQUIRED')
+        held = self.assignment.get('effect_holds', {}).get(operation['id'])
+        if held is not None:
+            pin(held.get('evidence_ref'))
+            return result('KEEP_ORIGINAL_OPERATION', 'KNOWN_OPERATION_HELD',
+                          operation_id=operation['id'], operation_state=held.get('state'),
+                          next='Use the original supported settlement/approval route; no alternate output replay')
+        if status != 'new':
+            if status not in ('pending', 'denied', 'unknown', 'completed'):
+                raise Refused('HOLD_OUTPUT_ONLY', 'OPERATION_STATE_UNKNOWN')
+            pin(operation.get('source_ref'))
+            return result('KEEP_ORIGINAL_OPERATION', 'NO_REROUTE_OF_EXISTING_OPERATION',
+                          operation_id=operation['id'], operation_state=status,
+                          next='Preserve the original ID/result; no retry or alternate-path rewrite')
+        authorization = q['authorization']
+        pin(authorization.get('source_ref'))
+        grant = pointer(self.state, self.args.grant_pointer)
+        if grant.get('cancelled') is True:
+            return result('HOLD_OUTPUT_ONLY', 'CURRENT_OUTPUT_GRANT_CANCELLED')
+        if grant.get('deadline_utc') is not None:
+            deadline = datetime.fromisoformat(grant['deadline_utc'].replace('Z', '+00:00'))
+            if deadline.tzinfo is None:
+                raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_DEADLINE_UNKNOWN')
+            if utc() >= deadline:
+                return result('HOLD_OUTPUT_ONLY', 'CURRENT_OUTPUT_GRANT_EXPIRED')
+        if self.refs([authorization['source_ref']]) != self.refs([grant.get('source_ref')], required=True):
+            raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_AUTHORITY_SOURCE_MISMATCH')
+        audience = authorization.get('audience')
+        def names(value):
+            return isinstance(value, list) and bool(value) and all(nonempty(x) for x in value)
+        if authorization.get('private') is not True or not names(audience):
+            return result('HOLD_OUTPUT_ONLY', 'PRIVATE_AUTHORIZED_AUDIENCE_UNKNOWN')
+        roots = authorization.get('roots')
+        if not isinstance(roots, list):
+            return result('HOLD_OUTPUT_ONLY', 'AUTHORIZED_OUTPUT_RANGE_UNKNOWN')
+        allowed_roots = [absolute(x) for x in roots]
+        metadata = q.get('metadata')
+        read_roots = write_roots = None
+        metadata_state = 'Unknown'
+        if metadata is not None:
+            pin(metadata.get('source_ref'))
+            if same_scope(metadata.get('subject'), subject):
+                for name in ('read_roots', 'write_roots'):
+                    values = metadata.get(name)
+                    if values is not None and not isinstance(values, list):
+                        raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_METADATA_STRUCTURE')
+                    if values is not None:
+                        values = [absolute(x) for x in values]
+                    if name == 'read_roots': read_roots = values
+                    else: write_roots = values
+                metadata_state = 'current subject projection'
+            else:
+                metadata_state = 'Unknown: other or stale subject is not current scope'
+        requested = q['output']
+        if requested.get('kind') != 'ordinary_receipt':
+            return result('HOLD_OUTPUT_ONLY', 'NOT_AN_ORDINARY_OUTPUT_ROUTE')
+        targets = [requested]
+        # Execution validates its fixed paths with the primary descriptor only.
+        # A planning alternative cannot lend privacy/audience to an unchanged path.
+        if output_path is None and q.get('project_local') is not None:
+            targets.append(q['project_local'])
+        locations = q.get('locations', [])
+        if not isinstance(locations, list):
+            raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_LOCATIONS_STRUCTURE')
+        for proposed in targets:
+            # Preserve the original lexical chain until the existing guard has
+            # rejected symlink/.. aliases; compare only that checked canonical path.
+            try:
+                path = self.path(str(absolute(output_path if output_path is not None else proposed['path'])), write=True)
+            except Refused:
+                continue
+            readers = proposed.get('audience')
+            if (proposed.get('private') is not True or not names(readers)
+                    or not set(readers).issubset(audience) or not path.is_relative_to(project)
+                    or not any(path.is_relative_to(root) for root in allowed_roots)):
+                continue
+            # [] is known no-write scope, unlike absent/null metadata. Never override it.
+            if write_roots is not None and not any(path.is_relative_to(root) for root in write_roots):
+                continue
+            matched = None
+            for location in locations:
+                if (not same_scope(location.get('subject'), subject)
+                        or location.get('private') is not True or not names(location.get('audience'))
+                        or not set(readers).issubset(location['audience'])
+                        or not set(location['audience']).issubset(audience)
+                        or not path.is_relative_to(absolute(location['root']))):
+                    continue
+                pin(location.get('source_ref'))
+                if write_roots is not None or location.get('writable') is True:
+                    matched = location; break
+            if matched is None: continue
+            try:
+                safe = path
+                self.task_surface(safe, write=True)
+            except Refused:
+                continue
+            archive = q.get('archive')
+            handoff = None
+            if archive is not None:
+                pin(archive.get('source_ref'))
+                handoff = {k: archive.get(k, 'Unknown') for k in ('target', 'owner', 'route', 'readback', 'source_ref')}
+                handoff['executed'] = False
+            stage = q.get('stage', 'work')
+            if stage not in ('before_create', 'dispatch', 'work'):
+                raise Refused('HOLD_OUTPUT_ONLY', 'OUTPUT_STAGE_UNKNOWN')
+            decision = ('OUTPUT_PLAN_ONLY' if stage == 'before_create' else
+                        'PROJECT_OUTPUT_READY' if proposed is requested else 'USE_PROJECT_LOCAL_OUTPUT')
+            return result(decision, 'CURRENT_PROJECT_PRIVATE_OUTPUT_SELECTED',
+                          selected_path=str(safe), source_request_ref=qr,
+                          metadata_state=metadata_state,
+                          metadata_read_scope='Unknown' if read_roots is None else 'exposed',
+                          metadata_write_scope='Unknown' if write_roots is None else 'exposed',
+                          writable_basis='current metadata' if write_roots is not None else 'fixed same-subject location',
+                          future_chat_scope='Unknown until its own supported context' if stage == 'before_create' else 'not inferred',
+                          archive_handoff=handoff)
+        return result('HOLD_OUTPUT_ONLY', 'NO_PROVED_SAME_SCOPE_PRIVATE_OUTPUT',
+                      metadata_state=metadata_state,
+                      metadata_write_scope='Unknown' if write_roots is None else 'exposed',
+                      next='Keep other authorized work; report this output gap through an existing permitted channel')
+
     def task_surface(self, path, write=False):
         record = self.task_context()
         if record is not None:
@@ -237,6 +411,116 @@ class Context:
             if not any(path.is_relative_to(self.path(raw, write=write))
                        for raw in record['surfaces'][mode]):
                 raise Refused('STOP_AFFECTED', 'OUTSIDE_TASK_SURFACE')
+
+    def result_kind(self):
+        return self.assignment.get('result_kind', 'product_qa')
+
+    def qa_identity(self, record):
+        return None if self.result_kind() == 'pm_report' and record.get('qa') is None else identity(record.get('qa'))
+
+    def reporter(self):
+        return self.pm_authority() if self.result_kind() == 'pm_report' else identity(self.assignment['qa'])
+
+    def turn_field(self):
+        return 'pm_turn_id' if self.result_kind() == 'pm_report' else 'qa_turn_id'
+
+    def verdict_field(self):
+        return 'report_verdict' if self.result_kind() == 'pm_report' else 'qa_verdict'
+
+    def report_observed(self, observation, result, reference, *, reporter=None, turn_field=None):
+        expected_reporter = self.reporter() if reporter is None else reporter
+        expected_turn_field = self.turn_field() if turn_field is None else turn_field
+        if (observation.get('source') not in ('read_thread', 'wait_threads')
+                or identity(observation) != expected_reporter
+                or observation.get('turn_id') != result[expected_turn_field]
+                or observation.get('error') is not None):
+            raise Refused('NATIVE_EVIDENCE_REQUIRED')
+        if observation.get('status') == 'completed':
+            return True
+        fixed = observation.get('fixed_report', {})
+        if observation.get('status') != 'inProgress' or not isinstance(fixed, dict):
+            return False
+        if fixed.get('final') is not True:
+            return False
+        for key in ('write_item_ids', 'conclusion_item_ids'):
+            values = fixed.get(key)
+            if not isinstance(values, list) or not values or not all(nonempty(x) for x in values):
+                raise Refused('NATIVE_EVIDENCE_REQUIRED', 'FINAL_REPORT_ITEMS_REQUIRED')
+        if self.refs([fixed.get('result_ref')], required=True) != {reference['path']: reference['sha256']}:
+            raise Refused('NATIVE_EVIDENCE_REQUIRED', 'FINAL_REPORT_REF_MISMATCH')
+        return True
+
+    def check_action_policy(self, action):
+        task = self.task_context()
+        policy = None if task is None else task.get('action_policy')
+        if policy is None:
+            return
+        grant = pointer(self.state, self.args.grant_pointer)
+        if (not isinstance(policy, dict)
+                or self.refs([policy.get('grant_ref')], required=True)
+                != self.refs([grant.get('source_ref')], required=True)):
+            raise Refused('STOP_AFFECTED', 'TASK_POLICY_GRANT_MISMATCH')
+        allowed = policy.get('allowed_actions')
+        keys = ('kind', 'operation', 'effect', 'scope')
+        if not isinstance(allowed, list) or not allowed or not all(
+                isinstance(row, dict) and set(row) == set(keys)
+                and all(nonempty(row[k]) for k in ('kind', 'operation', 'effect')) for row in allowed):
+            raise Refused('STOP_AFFECTED', 'TASK_ACTION_POLICY_INVALID')
+        if (not isinstance(action.get('binding'), dict)
+                or any(action['binding'].get(k) != self.assignment[k] for k in FIELDS)
+                or not any(all(k in action and same_scope(action[k], row[k]) for k in keys) for row in allowed)):
+            raise Refused('STOP_AFFECTED', 'OUTSIDE_TASK_ACTION_POLICY')
+
+    def check_combination(self, result):
+        ref = self.assignment.get('integration_contract_ref')
+        if ref is None:
+            return
+        if self.result_kind() != 'product_qa':
+            raise Refused('PM_REPORT_NOT_PRODUCT_QA')
+        self.refs([ref], required=True)
+        contract, _ = self.read_json(self.path(ref['path']))
+        axes = ('package', 'constructor', 'authority', 'caller')
+        changed = contract.get('changed_axes')
+        if not isinstance(changed, list) or not changed or not set(changed).issubset(axes):
+            raise Refused('COMBINATION_EVIDENCE_REQUIRED', 'CHANGED_AXES_REQUIRED')
+        evidence = result.get('integration_evidence', {})
+        if (not isinstance(evidence, dict) or evidence.get('executed') is not True
+                or self.refs([evidence.get('contract_ref')], required=True) != self.refs([ref], required=True)):
+            raise Refused('COMBINATION_EVIDENCE_REQUIRED')
+        active = self.binding()
+        current = {**active['candidate_refs'], **active['input_refs']}
+        for axis in axes:
+            key = axis + '_ref'
+            selected = self.refs([contract.get(key)], required=True)
+            if (any(current.get(p) != digest for p, digest in selected.items())
+                    or self.refs([evidence.get(key)], required=True) != selected):
+                raise Refused('COMBINATION_EVIDENCE_REQUIRED', 'COMBINATION_NOT_CURRENT')
+        self.refs(evidence.get('evidence_refs'), required=True)
+
+    def output(self, value):
+        # Only project our envelope; preserve original report, paths and IDs.
+        if self.result_kind() == 'pm_report':
+            value = dict(value)
+            names = {'WAIT_FOR_CURRENT_QA': 'WAIT_FOR_CURRENT_PM_REPORT',
+                     'RECONCILE_CURRENT_QA': 'RECONCILE_CURRENT_PM_REPORT',
+                     'QA_NOT_TERMINAL': 'PM_REPORT_NOT_FIXED'}
+            value['decision'] = names.get(value.get('decision'), value.get('decision'))
+            reasons = {'CURRENT_QA_ACTIVE': 'CURRENT_PM_REPORT_ACTIVE',
+                       'CURRENT_QA_ALREADY_CONSUMED': 'CURRENT_PM_REPORT_ALREADY_CONSUMED',
+                       'CURRENT_QA_COMPLETED': 'CURRENT_PM_REPORT_FIXED',
+                       'QA_COMPLETED_REPORT_MISSING': 'PM_REPORT_MISSING_AFTER_COMPLETION',
+                       'QA_NOT_TERMINAL': 'PM_REPORT_NOT_FIXED',
+                       'FIXED_QA_VERDICT_AND_TURN_REQUIRED': 'FIXED_PM_REPORT_VERDICT_AND_TURN_REQUIRED'}
+            if 'reason' in value:
+                value['reason'] = reasons.get(value['reason'], value['reason'])
+            if 'qa_verdict' in value:
+                value['report_verdict'] = value.pop('qa_verdict')
+            if isinstance(value.get('consumption'), dict) and 'qa_verdict' in value['consumption']:
+                value['consumption'] = dict(value['consumption'])
+                value['consumption']['report_verdict'] = value['consumption'].pop('qa_verdict')
+            value.update(report_kind='pm_report', product_acceptance=False)
+        value['uncovered'] = ['direct_host_tools', 'arbitrary_child_io', 'native_identity_authentication']
+        return value
 
     def binding_id(self, binding):
         # State/result generation times, verdicts and native observation times
@@ -298,7 +582,8 @@ class Context:
             # Compare explicit expected metadata first: stale source may no longer
             # exist and must not be executed as a fallback.
             if (any(expected.get(k) != active[k] for k in FIELDS)
-                    or identity(expected.get('qa')) != active['qa']
+                    or expected.get('result_kind', 'product_qa') != self.result_kind()
+                    or self.qa_identity(expected) != active['qa']
                     or identity(expected.get('author')) != active['author']
                     or self.refs(expected.get('candidate_refs'), verify=False) != active['candidate_refs']
                     or self.refs(expected.get('input_refs'), verify=False) != active['input_refs']):
@@ -308,6 +593,14 @@ class Context:
             if (self.refs([expected.get('task_context_ref')], verify=False, required=True)
                     != self.refs([self.assignment.get('task_context_ref')], required=True)):
                 raise Refused('SUPERSEDED', 'EXPECTED_TASK_CONTEXT_CHANGED')
+        if self.result_kind() == 'pm_report':
+            self.pm_authority()
+        if expected_path and ('integration_contract_ref' in expected or 'integration_contract_ref' in self.assignment):
+            if self.refs([expected.get('integration_contract_ref')], verify=False, required=True) != self.refs([self.assignment.get('integration_contract_ref')], required=True):
+                raise Refused('SUPERSEDED', 'INTEGRATION_CONTRACT_CHANGED')
+        if expected_path and ('workflow_ref' in expected or 'workflow_ref' in self.assignment):
+            if self.refs([expected.get('workflow_ref')], verify=False, required=True) != self.refs([self.assignment.get('workflow_ref')], required=True):
+                raise Refused('SUPERSEDED', 'WORKFLOW_CHANGED')
         self.task_context()
         return {'decision': 'CURRENT_ASSIGNMENT', 'active_assignment': active,
                 'binding_id': self.binding_id(active)}
@@ -324,13 +617,19 @@ class Context:
                 raise Refused(decision)
         if result_path != expected_path:
             raise Refused('UNEXPECTED_RESULT_LOCATION')
-        if identity(result.get('qa')) != active['qa']:
+        if result.get('result_kind', 'product_qa') != self.result_kind():
+            raise Refused('RESULT_KIND_MISMATCH')
+        if self.result_kind() == 'pm_report':
+            self.pm_authority(result)
+            if result.get('qa') is not None or result.get('qa_turn_id') is not None or result.get('product_acceptance') is not False:
+                raise Refused('PM_REPORT_NOT_PRODUCT_QA')
+        elif identity(result.get('qa')) != active['qa']:
             raise Refused('QA_IDENTITY_MISMATCH')
         for field, decision in [('candidate_refs', 'CANDIDATE_MISMATCH'), ('input_refs', 'INPUT_MISMATCH')]:
             observed = self.refs(result.get(field), verify=False)
             if any(observed.get(path) != digest for path, digest in active[field].items()):
                 raise Refused(decision)
-        if not nonempty(result.get('verdict')) or not nonempty(result.get('qa_turn_id')):
+        if not nonempty(result.get('verdict')) or not nonempty(result.get(self.turn_field())):
             raise Refused('MISSING_EVIDENCE', 'FIXED_QA_VERDICT_AND_TURN_REQUIRED')
         task = self.task_context()
         if task is not None:
@@ -361,19 +660,17 @@ class Context:
         observation, observation_ref = self.read_json(self.path(witness_path))
         if observation.get('source') not in ('read_thread', 'wait_threads'):
             raise Refused('NATIVE_EVIDENCE_REQUIRED')
-        if identity(observation) != active['qa'] or observation.get('turn_id') != result['qa_turn_id']:
-            raise Refused('QA_IDENTITY_MISMATCH')
-        if observation.get('status') != 'completed':
+        if not self.report_observed(observation, result, reference):
             raise Refused('QA_NOT_TERMINAL')
         marker = self.marker(active)
         value = {'schema': 'delivery.guard.consumption.v1', 'decision': 'CONSUMED',
                  'observed_utc': utc().isoformat(), 'binding_id': self.binding_id(active),
                  'binding': active, 'result_ref': reference, 'native_observation_ref': observation_ref,
-                 'qa_verdict': result['verdict'],
-                 'meaning': 'Fixed QA report consumed, not product acceptance or identity authentication.'}
+                 self.verdict_field(): result['verdict'], 'report_kind': self.result_kind(),
+                 'meaning': 'Fixed typed report consumed, not product acceptance or identity authentication.'}
         if self.atomic_first(marker, value):
             return {'decision': 'CONSUMED', 'marker': str(marker), 'binding_id': value['binding_id'],
-                    'qa_verdict': result['verdict']}
+                    self.verdict_field(): result['verdict']}
         try:
             first, _ = self.read_json(marker)
         except (Refused, OSError):
@@ -384,7 +681,7 @@ class Context:
         if first.get('result_ref') != reference:
             raise Refused('CONFLICTING_DUPLICATE')
         return {'decision': 'DUPLICATE', 'marker': str(marker), 'binding_id': value['binding_id'],
-                'qa_verdict': first['qa_verdict']}
+                self.verdict_field(): first[self.verdict_field()]}
 
     def check_transition(self, request_path):
         """Inspect one declared PM transition; never consume or execute it."""
@@ -470,14 +767,14 @@ class Context:
             return {'decision': 'RECONCILE_CURRENT_QA', 'reason': 'NATIVE_OBSERVATION_UNAVAILABLE',
                     'read_only': True, 'global_stop': False}
         if (observation.get('source') not in ('read_thread', 'wait_threads')
-                or identity(observation) != active['qa']
+                or identity(observation) != self.reporter()
                 or not nonempty(observation.get('turn_id'))):
             raise Refused('NATIVE_EVIDENCE_REQUIRED')
-        if observation.get('status') == 'inProgress':
+        if observation.get('status') == 'inProgress' and 'fixed_report' not in observation:
             return {'decision': 'WAIT_FOR_CURRENT_QA', 'reason': 'CURRENT_QA_ACTIVE',
                     'read_only': True, 'global_stop': False,
                     'meaning': 'An active partial file is not a fixed result or completion proof.'}
-        if observation.get('status') != 'completed':
+        if observation.get('status') not in ('completed', 'inProgress'):
             raise Refused('QA_NOT_TERMINAL')
         if not result_path.exists():
             return {'decision': 'RECONCILE_CURRENT_QA', 'reason': 'QA_COMPLETED_REPORT_MISSING',
@@ -487,8 +784,8 @@ class Context:
         except Refused as exc:
             return {'decision': 'RECONCILE_CURRENT_QA', 'reason': exc.decision,
                     'read_only': True, 'global_stop': False}
-        if observation.get('turn_id') != result['qa_turn_id']:
-            raise Refused('QA_IDENTITY_MISMATCH')
+        if not self.report_observed(observation, result, reference):
+            raise Refused('QA_NOT_TERMINAL')
         return {'decision': 'CONSUME_RESULT_REQUIRED', 'reason': 'CURRENT_QA_COMPLETED',
                 'qa_verdict': result['verdict'], 'read_only': True, 'global_stop': False,
                 'next_command': 'consume-result'}
@@ -535,6 +832,81 @@ class Context:
                 return 'DECISION_DEPENDENCY_NEEDS_RECONCILIATION'
         return None
 
+    def execution_issue(self, action):
+        """Scoped declared execution split; not native actor authentication or dispatch."""
+        if 'pm_authority_ref' not in self.assignment:
+            return None
+        pm = self.pm_authority()
+        appointment, _ = self.read_json(self.path(self.assignment['pm_authority_ref']['path']))
+        policy = appointment.get('execution_policy')
+        if policy is None:
+            return None
+        try:
+            operation = action['operation']
+            if (policy['mode'] != 'coordination_only' or not isinstance(policy['operations'], list)
+                    or not policy['operations'] or not all(nonempty(x) for x in policy['operations'])
+                    or set(policy['operations']) & {'inspect', 'reconcile', 'local_settle', 'submit_review'}):
+                raise ValueError()
+            if operation not in policy['operations']:
+                return None
+            executor = identity(self.assignment['author'])
+            if executor['thread_id'] == pm['thread_id']:
+                return {'reason': 'COORDINATION_ONLY_PM_CANNOT_EXECUTE', 'execution_owner': executor}
+            self.refs([policy['assignment_ref'], policy['qualification_ref']], required=True)
+            qualification, _ = self.read_json(self.path(policy['qualification_ref']['path']))
+            self.refs([qualification['source_ref']], required=True)
+            if (identity(qualification['executor']) != executor
+                    or not isinstance(qualification['operations'], list)
+                    or operation not in qualification['operations']
+                    or not same_scope(qualification['scope'], action['scope'])):
+                raise ValueError()
+            if not nonempty(policy['executor_turn_id']):
+                raise ValueError()
+            control = self.state.get('execution_control', {})
+            if not isinstance(control, dict):
+                raise ValueError()
+            request_ref, receipt_ref = control.get('pause_request_ref'), control.get('pause_receipt_ref')
+            if request_ref is not None:
+                self.refs([request_ref], required=True)
+            if receipt_ref is None:
+                # Urgent intake and an undelivered pause do not cancel the worker.
+                return None
+            self.refs([receipt_ref], required=True)
+            receipt, _ = self.read_json(self.path(receipt_ref['path']))
+            self.refs([receipt['source_ref']], required=True)
+            if (request_ref is None or receipt['request_ref'] != request_ref
+                    or any(receipt['binding'].get(k) != self.assignment[k] for k in FIELDS)
+                    or identity(receipt['executor']) != executor
+                    or receipt['executor_turn_id'] != policy['executor_turn_id']
+                    or receipt['status'] not in ('received', 'paused', 'stopped')):
+                raise ValueError()
+            if receipt['status'] == 'received':
+                return {'reason': 'PAUSE_RECEIVED_STOP_UNVERIFIED', 'execution_owner': executor,
+                        'pause_receipt_ref': receipt_ref}
+            self.refs([receipt['checkpoint_ref']], required=True)
+            if not isinstance(receipt['pending_refs'], list):
+                raise ValueError()
+            self.refs(receipt['pending_refs'])
+            recovery_owner = identity(receipt['recovery_owner'])
+            if not nonempty(receipt['resume_condition']):
+                raise ValueError()
+            successor = receipt['independent_next']
+            if successor is None:
+                if not nonempty(receipt.get('no_independent_work_reason')):
+                    raise ValueError()
+            else:
+                identity(successor['owner'])
+                self.refs([successor['scope_ref']], required=True)
+                if not nonempty(successor['action']):
+                    raise ValueError()
+            return {'reason': 'EXECUTOR_' + receipt['status'].upper(), 'execution_owner': executor,
+                    'pause_receipt_ref': receipt_ref, 'checkpoint_ref': receipt['checkpoint_ref'],
+                    'recovery_owner': recovery_owner, 'resume_condition': receipt['resume_condition'],
+                    'independent_next': successor}
+        except (Refused, OSError, KeyError, TypeError, ValueError, AttributeError):
+            return {'reason': 'EXECUTION_OWNERSHIP_UNVERIFIED', 'execution_owner': 'Unknown',
+                    'next': 'Read the original assignment/executor receipt; preserve pending operations, no replacement writer'}
+
     def next_action(self, request_path):
         action, _ = self.read_json(self.path(request_path))
         grant = pointer(self.state, self.args.grant_pointer)
@@ -551,7 +923,9 @@ class Context:
             if not isinstance(values, list) or not all(nonempty(x) for x in values):
                 return answer('STOP_AFFECTED', 'GRANT_STRUCTURE_UNKNOWN')
         operation = action.get('operation')
-        if action.get('scope') != grant.get('scope') or operation not in grant.get('operations', []):
+        self.check_action_policy(action)
+        if ('scope' not in action or 'scope' not in grant or not same_scope(action['scope'], grant['scope'])
+                or operation not in grant.get('operations', [])):
             return answer('STOP_AFFECTED', 'OPERATION_OR_SCOPE_NOT_GRANTED')
         if 'binding' in action and (not isinstance(action['binding'], dict)
                                    or any(action['binding'].get(k) != self.assignment.get(k) for k in FIELDS)):
@@ -561,6 +935,20 @@ class Context:
             proposed = self.refs(action['candidate_refs'], required=True)
             if proposed != selected:
                 return answer('STOP_AFFECTED', 'ACTION_CANDIDATE_MISMATCH')
+        held = self.assignment.get('effect_holds', {})
+        if not isinstance(held, dict):
+            return answer('STOP_AFFECTED', 'EFFECT_SCOPE_UNRESOLVED')
+        for effect_key, item in held.items():
+            affects = item.get('affects') if isinstance(item, dict) else None
+            if (not nonempty(effect_key) or not isinstance(affects, list) or not affects
+                    or not all(nonempty(value) for value in affects)
+                    or item.get('state') not in ('refused', 'unknown')):
+                return answer('STOP_AFFECTED', 'EFFECT_SCOPE_UNRESOLVED')
+            self.refs([item.get('evidence_ref')], required=True)
+            if operation in affects:
+                decision = 'STOP_AFFECTED' if item['state'] == 'refused' else 'RECONCILE_AFFECTED'
+                return answer(decision, 'DEPENDENT_EFFECT_HELD', effect_key=effect_key,
+                              effect_state=item['state'])
         requires = action.get('requires', [])
         if (not isinstance(requires, list) or not all(nonempty(x) for x in requires)
                 or not set(requires).issubset(grant['capabilities'])):
@@ -593,10 +981,37 @@ class Context:
         expired = utc() >= deadline
         if expired and not (read_only or settlement):
             return answer('STOP_AFFECTED', 'USER_DEADLINE')
+        if not read_only and not settlement:
+            issue = self.execution_issue(action)
+            if issue is not None:
+                return answer('STOP_AFFECTED', issue.pop('reason'), **issue)
+        task = self.task_context()
+        coverage = task.get('coverage') if task is not None else None
+        if coverage is not None and not read_only and operation not in ('local_settle', 'submit_review'):
+            try:
+                self.refs([coverage['control_ref'], coverage['expected_ref']], required=True)
+                control, _ = self.read_json(self.path(coverage['control_ref']['path']))
+                expected, _ = self.read_json(self.path(coverage['expected_ref']['path']))
+                if (any(control['binding'][key] != self.assignment[key] for key in ('project', 'round'))
+                        or control['owner'] != self.pm_authority()
+                        or self.refs([control['outcome_ref']], required=True) != self.refs([task['goal_ref']], required=True)
+                        or self.refs([control['source_ref']], required=True) != self.refs([grant['source_ref']], required=True)
+                        or datetime.fromisoformat(control['window']['end_utc'].replace('Z', '+00:00')) != deadline):
+                    return answer('STOP_AFFECTED', 'TASK_COVERAGE_BINDING_MISMATCH')
+                module = runpy.run_path(str(Path(__file__).with_name('coverage_step.py')))
+                checked = module['inspect'](self.root, control, expected, utc())
+            except Exception as exc:
+                # Failure of the selected coverage adapter keeps this action stopped.
+                return answer('STOP_AFFECTED', 'COVERAGE_EVIDENCE_UNVERIFIED',
+                              coverage_error=type(exc).__name__)
+            if checked['status'] not in ('ENROLLED_CONFIG_VERIFIED', 'NOT_REQUIRED', 'CLOSED_AS_OBSERVED'):
+                return answer('STOP_AFFECTED', 'STARTUP_COVERAGE_UNRESOLVED', coverage=checked)
         dependent = self.assignment.get('dependent_actions', {})
         if not isinstance(dependent, dict) and not settlement:
             return answer('STOP_AFFECTED', 'DEPENDENCY_POLICY_UNKNOWN')
         if not settlement and operation in dependent:
+            if self.result_kind() == 'pm_report':
+                return answer('STOP_AFFECTED', 'PM_REPORT_NOT_PRODUCT_QA')
             allowed_verdicts = dependent[operation]
             if not isinstance(allowed_verdicts, list) or not all(nonempty(x) for x in allowed_verdicts):
                 return answer('STOP_AFFECTED', 'DEPENDENCY_POLICY_UNKNOWN')
@@ -617,6 +1032,8 @@ class Context:
                 if (allowed_verdicts and 'task_context_ref' in self.assignment
                         and result.get('verification', {}).get('status') != 'executed'):
                     return answer('STOP_AFFECTED', 'QA_CHECK_NOT_PERFORMED')
+                if allowed_verdicts:
+                    self.check_combination(result)
                 if allowed_verdicts and result['verdict'] not in allowed_verdicts:
                     return answer('STOP_AFFECTED', 'QA_VERDICT_NOT_ACCEPTING')
             except (Refused, OSError):
@@ -624,11 +1041,25 @@ class Context:
         increment = decimal_value(action.get('additional_external_usd'))
         if not (increment == 0 and action.get('local_only') is True):
             budget = grant.get('budget', {})
-            total = decimal_value(budget.get('estimated_cumulative_external_usd')) + increment
             limit = decimal_value(budget.get('strict_limit_usd'))
-            if total >= limit:
-                return answer('STOP_AFFECTED', 'CUMULATIVE_BUDGET')
-            cost = {'expected_external_total_usd': str(total), 'actual_model_bill': 'Unknown'}
+            basis = budget.get('basis', 'cumulative')
+            if basis == 'complete_unit':
+                unit = budget.get('unit')
+                if not nonempty(unit) or action.get('cost_unit') != unit:
+                    return answer('STOP_AFFECTED', 'COST_UNIT_MISMATCH')
+                self.refs([budget.get('forecast_ref')], required=True)
+                forecast = decimal_value(budget.get('complete_forecast_usd'))
+                if forecast < increment or forecast >= limit:
+                    return answer('STOP_AFFECTED', 'COMPLETE_UNIT_BUDGET')
+                cost = {'cost_unit': unit, 'complete_forecast_usd': str(forecast),
+                        'actual_model_bill': 'Unknown'}
+            elif basis == 'cumulative':
+                total = decimal_value(budget.get('estimated_cumulative_external_usd')) + increment
+                if total >= limit:
+                    return answer('STOP_AFFECTED', 'CUMULATIVE_BUDGET')
+                cost = {'expected_external_total_usd': str(total), 'actual_model_bill': 'Unknown'}
+            else:
+                return answer('STOP_AFFECTED', 'COST_BASIS_UNSUPPORTED')
         else:
             cost = {'additional_external_usd': '0', 'local_only': True,
                     'cumulative_external_estimate': grant.get('budget', {}).get('estimated_cumulative_external_usd'),
@@ -650,6 +1081,12 @@ class Context:
                 return answer('STOP_AFFECTED', 'DENIED_ROUTE_CHANGE')
             if not (action.get('nonexecution_confirmed') is True and evidence and concrete_next):
                 return answer('STOP_AFFECTED', 'DENIED_NO_SUPPORTED_REPAIR')
+        # Only explicitly affected reads depend on a final decision; unrelated
+        # lawful inspection remains available without a new approval gate.
+        if read_only:
+            issue = self.decision_dependency_issue(operation)
+            if issue:
+                return answer('STOP_AFFECTED', issue)
         if previous == 'unknown_effect':
             if read_only:
                 return answer('INSPECT_ONLY', 'READ_ONLY_RECONCILIATION_NO_REPLAY', cost=cost)
@@ -675,7 +1112,8 @@ class Context:
                 or not nonempty(review.get('key')) or not review.get('request_path') or not review.get('reply_path')):
             return {'action': 'REPAIR_END_REVIEW_BINDING', 'owner': owner}
         request, reply = self.path(review['request_path']), self.path(review['reply_path'])
-        base = {'owner': active['author'], 'recipient': owner, 'key': review['key']}
+        base = {'owner': active['author'], 'recipient': owner, 'key': review['key'],
+                'transport_state': 'not_observed', 'native_admission': 'not_observed'}
         if not request.exists():
             return {**base, 'action': 'SUBMIT_END_REVIEW', 'phase': 'prepared'}
         req, _ = self.read_json(request)
@@ -685,6 +1123,8 @@ class Context:
         if not isinstance(submission, dict):
             return {**base, 'action': 'RECONCILE_END_REVIEW_SEND', 'phase': 'unknown'}
         phase = 'prepared' if submission.get('status', 'prepared') == 'prepared' else 'unknown'
+        if phase == 'unknown':
+            base['transport_state'] = 'unknown'
         shared_channel = review.get('channel') == req.get('channel') == 'shared_file'
         # A published agreed file is not proof of execution, nor an invitation
         # to submit it a second time while processing is being reconciled.
@@ -693,6 +1133,7 @@ class Context:
         receipt_ref = submission.get('native_receipt_ref')
         if receipt_ref:
             phase = 'unknown'
+            base['transport_state'] = 'unknown'
             try:
                 self.refs([receipt_ref], required=True)
                 receipt, _ = self.read_json(self.path(receipt_ref['path']))
@@ -701,7 +1142,6 @@ class Context:
                     tool_result = receipt.get('tool_result', {})
                     if not isinstance(tool_result, dict):
                         raise Refused('NATIVE_EVIDENCE_REQUIRED')
-                    phase = 'rejected' if tool_result.get('isError') else 'unknown'
                     for block in tool_result.get('content', []):
                         if block.get('type') == 'text':
                             try:
@@ -711,6 +1151,7 @@ class Context:
                             if (not tool_result.get('isError') and isinstance(owner, dict) and isinstance(returned, dict)
                                     and returned.get('threadId') == owner.get('thread_id')):
                                 phase = 'accepted'
+                                base['transport_state'] = 'send_returned'
             except (Refused, OSError):
                 phase = 'unknown'
         observation_ref = review.get('native_observation_ref')
@@ -728,6 +1169,8 @@ class Context:
                         phase = 'completed'
                     elif observation.get('status') == 'inProgress':
                         phase = 'started'
+                    if phase in ('completed', 'started'):
+                        base['native_admission'] = phase
                 elif (shared_channel and observation.get('source') in ('read_thread', 'wait_threads')
                         and observation.get('key') == review['key'] and observation.get('recipient') == owner
                         and identity(observation) == owner and nonempty(observation.get('turn_id'))
@@ -743,6 +1186,7 @@ class Context:
                                 and nonempty(req.get('closeoutPath')) and nonempty(req.get('closeoutSHA256'))):
                             self.refs([{'path': req['closeoutPath'], 'sha256': req['closeoutSHA256']}], required=True)
                             shared_evidence = shared
+                            base['shared_processing'] = 'observed'
                             # A shared-file completion always needs the exact
                             # fixed final ABI below, even after a whole turn ends.
                             phase = 'started'
@@ -809,10 +1253,11 @@ class Context:
 
     def reconcile(self):
         active = self.binding()
+        task = self.task_context()
         obligations = []
         result_path = self.path(self.assignment.get('result_path', ''))
         if not result_path.exists():
-            obligations.append({'action': 'WAIT_FOR_FIXED_RESULT', 'owner': active['qa'],
+            obligations.append({'action': 'WAIT_FOR_FIXED_RESULT', 'owner': self.reporter(),
                                 'result_path': str(result_path)})
         else:
             try:
@@ -835,6 +1280,7 @@ class Context:
             if obligation:
                 obligations.append(obligation)
         return {'decision': 'RECONCILED', 'read_only': True, 'active_assignment': active,
+                'outcome_ref': task['goal_ref'] if task is not None else None,
                 'obligations': obligations, 'actual_utc': utc().isoformat()}
 
 
@@ -851,6 +1297,7 @@ def main(argv=None):
     consume = commands.add_parser('consume-result')
     consume.add_argument('--result', required=True); consume.add_argument('--witness')
     action = commands.add_parser('next-action'); action.add_argument('--request', required=True)
+    output = commands.add_parser('check-output'); output.add_argument('--request', required=True)
     transition = commands.add_parser('check-transition'); transition.add_argument('--request', required=True)
     commands.add_parser('reconcile')
     args = parser.parse_args(argv)
@@ -863,6 +1310,8 @@ def main(argv=None):
             value = context.consume_result(args.result, args.witness)
         elif args.command == 'next-action':
             value = context.next_action(args.request)
+        elif args.command == 'check-output':
+            value = context.output_preflight(args.request)
         elif args.command == 'check-transition':
             value = context.check_transition(args.request)
         else:
@@ -880,6 +1329,8 @@ def main(argv=None):
             value['disposition_record'] = context.record_rejection(value)
         except (OSError, Refused, ValueError, TypeError):
             value['failure_retention'] = 'Unknown; original refusal preserved in this JSON response.'
+    if context is not None:
+        value = context.output(value)
     print(json.dumps(value, ensure_ascii=False, sort_keys=True))
     return code
 

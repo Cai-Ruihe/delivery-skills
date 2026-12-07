@@ -56,6 +56,7 @@ def inspect_selected(context, expected_path):
             or action.get('local_only') is not True
             or decimal_value(action.get('additional_external_usd')) != 0):
         raise Refused('STEP_REFUSED', 'LOCAL_TEST_ADAPTER_ONLY')
+    context.check_action_policy(action)
     allowed = context.next_action(str(action_path))
     if allowed['decision'] != 'CONTINUE':
         return {**allowed, 'child_started': False}, 2
@@ -75,6 +76,17 @@ def inspect_selected(context, expected_path):
     paths = {name: context.path(raw, write=True) for name, raw in outputs.items()}
     if len(set(paths.values())) != 3 or any(path.exists() for path in paths.values()):
         raise Refused('STEP_REFUSED', 'OUTPUT_ALREADY_EXISTS_OR_ALIASED')
+    # Optional pinned preflight uses existing input refs. Never relocate an issued call.
+    output_ref = selected.get('output_preflight_ref')
+    if output_ref is not None or expected_step.get('output_preflight_ref') is not None:
+        if (context.refs([output_ref], required=True)
+                != context.refs([expected_step.get('output_preflight_ref')], required=True)):
+            raise Refused('STEP_REFUSED', 'OUTPUT_PREFLIGHT_CHANGED')
+        for path in paths.values():
+            checked_output = context.output_preflight(output_ref['path'], str(path))
+            if (checked_output['decision'] not in ('PROJECT_OUTPUT_READY', 'USE_PROJECT_LOCAL_OUTPUT')
+                    or checked_output.get('selected_path') != str(path)):
+                return {**checked_output, 'child_started': False}, 2
     # Recheck exact fixed inputs after all metadata validation, just before launch.
     context.binding()
     for field in ('entry_ref', 'action_ref'):
@@ -224,6 +236,8 @@ def main():
                         'known_child': None if context is None else context.bound_child_observation,
                         'primary': None if context is None else context.bound_primary_failure,
                         'global_stop': False}, 3
+    if context is not None:
+        result = context.output(result)
     print(json.dumps(result, sort_keys=True))
     return code
 

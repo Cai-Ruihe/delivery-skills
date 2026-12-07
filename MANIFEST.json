@@ -1,0 +1,387 @@
+{
+  "version": "delivery-skills-2026-12-04-r1",
+  "distribution": "public",
+  "files": [
+    {
+      "path": "delivery-architect/SKILL.md",
+      "bytes": 4068,
+      "sha256": "5f9a3aa5ed17ed718f550f0c35749b758fc0aea8d71ec0b63c34a270816b2c5d"
+    },
+    {
+      "path": "delivery-architect/agents/openai.yaml",
+      "bytes": 288,
+      "sha256": "95209dc64584424cd8043348b3b50d6ed6360f0d4f7e80ae15576c733bd64a21"
+    },
+    {
+      "path": "delivery-pm/SKILL.md",
+      "bytes": 3730,
+      "sha256": "ea5d3deaf8a33d43f7e76851d6bc705bd2a2f8c02748fb14029f70e562b79004"
+    },
+    {
+      "path": "delivery-pm/agents/openai.yaml",
+      "bytes": 263,
+      "sha256": "488dc8c7d0649c01f96fa078836de3027693078030e68cd413d85156728d7959"
+    },
+    {
+      "path": "delivery-prepare/SKILL.md",
+      "bytes": 2025,
+      "sha256": "e5841d5f6faddc1bd514c0f146315ef9a84ddca38b70b7bd7e0a6741d600ed4c"
+    },
+    {
+      "path": "delivery-prepare/agents/openai.yaml",
+      "bytes": 262,
+      "sha256": "4ed034a1f8317c1f27872443026e08834ca5b0bbf3beffbe46c55789be6a6c7b"
+    },
+    {
+      "path": "delivery-qa/SKILL.md",
+      "bytes": 3782,
+      "sha256": "041dde35ad814935f68ada07995a9509a62985e5f8e8b99ba2071109987eea59"
+    },
+    {
+      "path": "delivery-qa/agents/openai.yaml",
+      "bytes": 285,
+      "sha256": "1aaaeba04020a299f16cbcf4b64415db1ff55446cb400e942a9e0313b03639ac"
+    },
+    {
+      "path": "delivery-start/SKILL.md",
+      "bytes": 4571,
+      "sha256": "b76fdf83e97a8f093b00cef12247d8e9e8bd8fb1f2974284c1b440af540c9177"
+    },
+    {
+      "path": "delivery-start/agents/openai.yaml",
+      "bytes": 229,
+      "sha256": "463156e773ff1169545d225bda16033ddfc774a146dcbb299a76ba294c74dd7b"
+    },
+    {
+      "path": "delivery-work-chat/SKILL.md",
+      "bytes": 2645,
+      "sha256": "6923d31a1291e59ddc5bb923db6b6f1d5caee43a0b7b894365691d138e9eb5f1"
+    },
+    {
+      "path": "delivery-work-chat/agents/openai.yaml",
+      "bytes": 267,
+      "sha256": "88234b62d82e848e57528ae078451529892ab85d8d84f8f3f7c975eb50bca4e0"
+    },
+    {
+      "path": "delivery-workflow/SKILL.md",
+      "bytes": 2063,
+      "sha256": "8b8e53996b63399f3f1888bf3072dde23f31a21e1282aa08434d23e4a14daa39"
+    },
+    {
+      "path": "delivery-workflow/agents/openai.yaml",
+      "bytes": 264,
+      "sha256": "b07d9865a4b3c8da8a23c675d3638e9fcb063db8d9ad6a0fc5bc7591068f4497"
+    },
+    {
+      "path": "delivery-workflow/references/architecture-method.md",
+      "bytes": 3704,
+      "sha256": "1aabbace59fafdccd9a4ab118c36e5f5be09c2651d35a8df84aa6c0a8ac346d1"
+    },
+    {
+      "path": "delivery-workflow/references/bound-local-step.md",
+      "bytes": 3942,
+      "sha256": "b11d7bc223c92db2fb8a9feda78853c1688f00b5c3960067a600172db521df9d"
+    },
+    {
+      "path": "delivery-workflow/references/caller-contract.md",
+      "bytes": 3335,
+      "sha256": "bed631d6b1e590fc521f27773f0625731fe519dc73fc086c8ce2a9d90e50825d"
+    },
+    {
+      "path": "delivery-workflow/references/continuation-adapter.md",
+      "bytes": 3831,
+      "sha256": "3e91dcb640c99b5a35607ebb3fb8c0c1839e52bd786483326036067f896b4e8d"
+    },
+    {
+      "path": "delivery-workflow/references/contract.md",
+      "bytes": 5477,
+      "sha256": "e2de7eada8cd9d7a44f6b929f4e903944f18152d74df0c8d21f2cb395d237cd6"
+    },
+    {
+      "path": "delivery-workflow/references/coverage-start.md",
+      "bytes": 3382,
+      "sha256": "b6a79d64b59dae19d39354bf5bde8adeb0c8fb946cb71aae7c9f692c34245471"
+    },
+    {
+      "path": "delivery-workflow/references/delivery-step.md",
+      "bytes": 5864,
+      "sha256": "ed3adf0bcdfa06c0f86aa426cba55a9b4729ee29250d7fc79b6ee900947a9ddd"
+    },
+    {
+      "path": "delivery-workflow/references/disposition-correction.md",
+      "bytes": 2027,
+      "sha256": "1e382cca61019d42f460ac7a4fd7282ffc1efe64666b09c2df518d42b4c40838"
+    },
+    {
+      "path": "delivery-workflow/references/effect-entry.md",
+      "bytes": 5990,
+      "sha256": "7f5f4d14d8e9724db01360cafd6dfbc16f7be6f0ef719b80897644cd5ff3acb0"
+    },
+    {
+      "path": "delivery-workflow/references/evaluation-contract.md",
+      "bytes": 2521,
+      "sha256": "4e31e312c551f3ac80552742ac96e5e498a360f5c7fe6598f502e1d65d9a8cd8"
+    },
+    {
+      "path": "delivery-workflow/references/execution-ownership.md",
+      "bytes": 4194,
+      "sha256": "65d0a4f97c997250eb36c145d00f16d7f4073e950177ffd24324996d7ced00cf"
+    },
+    {
+      "path": "delivery-workflow/references/fixed-recovery.md",
+      "bytes": 2466,
+      "sha256": "229a33f773c19f6212163e0b1b757aef8120a5b461b9ca0302c137b7582b2ee6"
+    },
+    {
+      "path": "delivery-workflow/references/followthrough-records.md",
+      "bytes": 6175,
+      "sha256": "6c8331167308f356fdd17020e90e8551911b50f91913d53f0b37a6e8067f5e94"
+    },
+    {
+      "path": "delivery-workflow/references/four-loops.md",
+      "bytes": 4034,
+      "sha256": "5c04ddfa53ae81c8b23ad748a81576ffd248cc5b6cc4fac8990f45ca3f6dae1f"
+    },
+    {
+      "path": "delivery-workflow/references/guard-records.md",
+      "bytes": 6045,
+      "sha256": "6df9231799b9a859364bde14d7c011f8182743c67d0ecaa44e1eab7f6aa41a85"
+    },
+    {
+      "path": "delivery-workflow/references/handoff-records.md",
+      "bytes": 4386,
+      "sha256": "627a543615edbb7f9d7778ff3c002ab4e70f05ecdb1f14bc0e3c6c0c02a7d194"
+    },
+    {
+      "path": "delivery-workflow/references/loop-check.md",
+      "bytes": 3345,
+      "sha256": "02aacb1f494234850219b2eed4ff12282dca532270fe695cb1bb8a87a70214e9"
+    },
+    {
+      "path": "delivery-workflow/references/management-review.md",
+      "bytes": 4413,
+      "sha256": "f0cf2ef2b6af866f8ea30c5e7d00083b69355251682c4e10dc0d77b546b54084"
+    },
+    {
+      "path": "delivery-workflow/references/product-acceptance.md",
+      "bytes": 3817,
+      "sha256": "cc325f76ccdb94db24d4b712068919d0c7d83c60d8b54c7ea2ca916b7be9043e"
+    },
+    {
+      "path": "delivery-workflow/references/ready-work.md",
+      "bytes": 3422,
+      "sha256": "bae3b431d3bee42c5e06bf57dfca730ad8610f6dcd524bcb1cfa8f8f3a920bd7"
+    },
+    {
+      "path": "delivery-workflow/references/reconnect.md",
+      "bytes": 4281,
+      "sha256": "d55a4cc3957bafbc3a9aa40f1417b61aae0ee01110bd18c5e75b79f0c21b018e"
+    },
+    {
+      "path": "delivery-workflow/references/result-consumption.md",
+      "bytes": 3992,
+      "sha256": "f845ab250a92c10692c4d8fbc642275d2994ae775f3c6535613f7a10511dfe75"
+    },
+    {
+      "path": "delivery-workflow/references/review-channels.md",
+      "bytes": 2835,
+      "sha256": "aa04cdf06e693584f16aab247d25895b9b182580e06256cb941bc6745deb9041"
+    },
+    {
+      "path": "delivery-workflow/references/runtime-continuity.md",
+      "bytes": 4289,
+      "sha256": "ae72ba8c4366d758b598e184b8c96e7828020373820ddb84dafd6de5d7e49039"
+    },
+    {
+      "path": "delivery-workflow/references/runtime-records.md",
+      "bytes": 6317,
+      "sha256": "b98002bf61a8167ba4c0da77178184fcc431fe6966c2dc3af1563875b7fb5091"
+    },
+    {
+      "path": "delivery-workflow/references/skill-evaluation.md",
+      "bytes": 4476,
+      "sha256": "41a517cbc9bea12a58e79eda6c187de748585c47b9f60ebc182c1de61a11354f"
+    },
+    {
+      "path": "delivery-workflow/references/technical-decision-owner.md",
+      "bytes": 1517,
+      "sha256": "040a9a87f23c976b55e42df8f57f5a5923ac73b36c9746a44d6fdcc7ad503f46"
+    },
+    {
+      "path": "delivery-workflow/references/transition-checks.md",
+      "bytes": 3228,
+      "sha256": "1fb0238b39e6387dffe6ffe6433b591a4dcf8b31561d021117b9c02493d0b140"
+    },
+    {
+      "path": "delivery-workflow/references/wait-basis.md",
+      "bytes": 3626,
+      "sha256": "69a80609daec96734c4d368d77d865b28d887b38c0dad29ba6c0ef1d8c049a3d"
+    },
+    {
+      "path": "delivery-workflow/references/workflow-records.md",
+      "bytes": 6093,
+      "sha256": "919c1cf8fcfbcb4ee1fcf2f721a0640c19026787efcb60c926cf10a3f595ea54"
+    },
+    {
+      "path": "delivery-workflow/schemas/management-obligation.v1.schema.json",
+      "bytes": 12499,
+      "sha256": "64a29dff62425bfbe769dc89e6204143ca146bffe7a4e4b33fa6a8a3724e6a5b"
+    },
+    {
+      "path": "delivery-workflow/scripts/bound_step.py",
+      "bytes": 12853,
+      "sha256": "b2c83f4d76895b6df7bdd2a6485998f01e64ebd18804d708e0bcc4e12ffb7aee"
+    },
+    {
+      "path": "delivery-workflow/scripts/continuation_dispatch.js",
+      "bytes": 7592,
+      "sha256": "5149c230bdc5936c0e6c7f3bd48b5937dfa3a817561e8e1f70b1534f73c5cc16"
+    },
+    {
+      "path": "delivery-workflow/scripts/continuation_enroll.js",
+      "bytes": 3644,
+      "sha256": "71dd9df66dd79ada02e0fae76fe686510ff96aef9c7b03e6bd4797b866242e01"
+    },
+    {
+      "path": "delivery-workflow/scripts/continuation_step.py",
+      "bytes": 70916,
+      "sha256": "bad4dfac93ed06371da475a21e08ad257dc7e07452d67c6961e31a5df8afd107"
+    },
+    {
+      "path": "delivery-workflow/scripts/coverage_step.py",
+      "bytes": 16690,
+      "sha256": "f2d4c8811a7e55312f0fc0913e5009a02f24d7de6cb573931dfdc9ac0b3b8bf8"
+    },
+    {
+      "path": "delivery-workflow/scripts/delivery_guard.py",
+      "bytes": 79351,
+      "sha256": "44280f1f4f05ca366a7ceeac9ef532d8ae7dd940b5818633b150c542f96d93bc"
+    },
+    {
+      "path": "delivery-workflow/scripts/delivery_step.py",
+      "bytes": 22176,
+      "sha256": "df262dfaa73855ccec12e2e8b80899ef86598869f2b12b1b98f2f1d84637e336"
+    },
+    {
+      "path": "delivery-workflow/scripts/loop_check.py",
+      "bytes": 6435,
+      "sha256": "2e05246c1de735e3e2e260a417e499c9df94985253975b91b8d81e5e26d0ffc9"
+    },
+    {
+      "path": "delivery-workflow/scripts/workflow_ops.py",
+      "bytes": 51523,
+      "sha256": "0d247eaf2c24a5346c7cb8028c54b52541d24e00e96e3881ba3f8ee90ebc834a"
+    },
+    {
+      "path": "delivery-workflow/templates/bounded-task.md",
+      "bytes": 849,
+      "sha256": "e9d021190bd55fb2d6dc13d32b4c66ba6b17c098b43ed43b6e4fe72e790bb91c"
+    },
+    {
+      "path": "delivery-workflow/templates/continuation-host.md",
+      "bytes": 4693,
+      "sha256": "f7b993b75c95ee0dad19a0d4a8d9d103695cc0ed687d1672b6a7785b4b11046a"
+    },
+    {
+      "path": "multi-agent-dev/LICENSE",
+      "bytes": 1085,
+      "sha256": "e470f70f04bfe56761e15ef8b0565a4b2370dfe018e97d78aaf9e386af059281"
+    },
+    {
+      "path": "multi-agent-dev/README.md",
+      "bytes": 2543,
+      "sha256": "0da17dca6c772282ee95012500ae9fdafda7cfdf2b2232c8e3cce46c0f32adb3"
+    },
+    {
+      "path": "multi-agent-dev/SECURITY.md",
+      "bytes": 1607,
+      "sha256": "599b780b80e00e6ab368d5ecbcbe03fe3ba377287abbbae13d4d3bd477e00759"
+    },
+    {
+      "path": "multi-agent-dev/SKILL.md",
+      "bytes": 2353,
+      "sha256": "cbf1f4029fe0433a0cf8eef238737425d6122ddf9755c3f4e0c85eaf8ac028f0"
+    },
+    {
+      "path": "multi-agent-dev/agents/openai.yaml",
+      "bytes": 288,
+      "sha256": "8381f142a02fe39ca0507aabb99faff057989173ecb2ff692738219373eb4d4c"
+    },
+    {
+      "path": "multi-agent-dev/references/delegation.md",
+      "bytes": 7949,
+      "sha256": "2a5310f5335e71a73c3ed562760099028f0fb69f95e6188897a0a3722d4f6b92"
+    },
+    {
+      "path": "multi-agent-dev/references/evidence-communication.md",
+      "bytes": 1953,
+      "sha256": "3ad4d2a39b3a20f9c2a79499e3ce9dca4281647cda8e0a18a2ca1db5ccc984fb"
+    },
+    {
+      "path": "multi-agent-dev/references/execution-loop.md",
+      "bytes": 5496,
+      "sha256": "4d01c3fc84e79941f7188faf7b6af0c7842df0cad6aabd43c367f5c0c41444f9"
+    },
+    {
+      "path": "multi-agent-dev/references/goal-changes.md",
+      "bytes": 4163,
+      "sha256": "c6d58b97197aee60229e6ab89c1d2f90a090f79334575086492f6b4c46f217b9"
+    },
+    {
+      "path": "multi-agent-dev/references/goals.md",
+      "bytes": 4364,
+      "sha256": "104927219fcb6ac85f8c2cc0cc3f13d63e1c8afaecb6d88a9cd6da69ac08b74e"
+    },
+    {
+      "path": "multi-agent-dev/references/model-profiles.md",
+      "bytes": 4317,
+      "sha256": "a45ac0fd333b9d13a20d1400499cb3833745c75c7b32286084427337a88cc11c"
+    },
+    {
+      "path": "multi-agent-dev/references/model-records.md",
+      "bytes": 3440,
+      "sha256": "880e7906b0f8c331c69841c42c41187856dd27d4839a74797ace6d08dd9b028d"
+    },
+    {
+      "path": "multi-agent-dev/references/output-preflight.md",
+      "bytes": 4178,
+      "sha256": "6344632fc1a8c210d3db5435271aaa171cae606c876e25b4783d310fd9435dfe"
+    },
+    {
+      "path": "multi-agent-dev/references/philosophy.md",
+      "bytes": 3412,
+      "sha256": "8d7db54cbfde09c3520239e563e68f7159f1773549370c713ff56fa372a8dacd"
+    },
+    {
+      "path": "multi-agent-dev/references/recovery.md",
+      "bytes": 4428,
+      "sha256": "9c640927f39e312e7846b3636da263c332e570145e0bcdd7f8b28e89c4ae7504"
+    },
+    {
+      "path": "multi-agent-dev/references/research.md",
+      "bytes": 2073,
+      "sha256": "9d5539fda8068c6b9766504b2ada38674b1c9eaa485f7b7e3accce117fa9f6a9"
+    },
+    {
+      "path": "multi-agent-dev/references/route-stop.md",
+      "bytes": 3819,
+      "sha256": "e25009bc1df5137b45c374adf3da271a7daef125ec7f96b195edb3d173160932"
+    },
+    {
+      "path": "multi-agent-dev/references/self-review.md",
+      "bytes": 3522,
+      "sha256": "a8bba81dab7d0ed2713b0ee73b678bf12ff108c4ac675b034bd7120e725997e7"
+    },
+    {
+      "path": "multi-agent-dev/references/verification.md",
+      "bytes": 4584,
+      "sha256": "733c8304f2d4974487ba40c5cedbc7e89d1e5d44f80af4786bf5c311e2adc671"
+    },
+    {
+      "path": "multi-agent-dev/scripts/model_profile.py",
+      "bytes": 12646,
+      "sha256": "47d4b7cb204deca6d2569579eaca589578afee6e42e9734e2e851335a100d8e4"
+    }
+  ],
+  "tree_sha256": "d42080f02563afb90b8506f702372d8d1a20102127691877c569720d4610267b"
+}

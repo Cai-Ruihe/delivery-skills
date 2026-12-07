@@ -10,9 +10,9 @@ python3 -I -B BOUND_STEP --root ROUND --state STATE --expected EXPECTED
 ```
 
 `BOUND_STEP` is `delivery-workflow/scripts/bound_step.py`, importing the adjacent
-fixed `delivery_guard.py`. Pin both in the adopted package. State paths, repeated
+fixed `delivery_guard.py`. Pin all three same-release scripts in an adopted task context. State paths, repeated
 `--read-root` and assignment/grant/review pointers follow the
-[result consumer](result-consumption.md). Writes stay within `ROUND`.
+[result consumer](result-consumption.md). Controller-owned outputs stay within `ROUND`; arbitrary child I/O is not confined.
 
 ## Request
 
@@ -42,7 +42,7 @@ fixed report through a real supported original-QA observation first. Synthetic
 witness fixtures never authenticate a real role.
 
 The adapter compares expected task/round/revision/roles and refs, verifies actual
-files, calls the existing action policy, validates duration/output declarations,
+files, calls the existing action policy (including adopted typed scope from [caller contract](caller-contract.md)), validates duration/output declarations,
 and launches only that Python entry using isolated mode, no bytecode and no
 stdin. There is no shell/command interface. Observation timestamps alone do not
 change identity. Duration must be finite, positive and at most ten seconds, with

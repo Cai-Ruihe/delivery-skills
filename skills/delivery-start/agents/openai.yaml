@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start Delivery Work"
+  short_description: "Select the current release for new unbound work"
+  default_prompt: "Use $delivery-start to begin a new unbound delivery task with the current local release."

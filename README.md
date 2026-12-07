@@ -1,64 +1,64 @@
 # Delivery Skills
 
-Seven independently callable Codex skills for delivering the requested observable capability. **Version: delivery-skills-2026-10-30-r1.** The execution core works alone for small tasks without PM, Architect, QA or workers. The 40 runtime files match the corresponding local release byte for byte. Publication status requires a remote commit, not this label.
+**Public distribution: delivery-skills-2026-12-04-r1.** Eight callable entries support observable delivery, independent technical judgment and useful parallel work. The core also handles small tasks without PM, Architect, QA or workers.
 
-## Choose an entry
+## Choose the smallest useful entry
 
-| Entry | Responsibility |
+| Entry | Use |
 |---|---|
-| [multi-agent-dev](skills/multi-agent-dev/SKILL.md) | Scoped execution, useful delegation and integrated evidence |
-| [delivery-workflow](skills/delivery-workflow/SKILL.md) | Select a role only when genuinely unclear |
-| [delivery-pm](skills/delivery-pm/SKILL.md) | Autonomous coordination, supervision, integration, obtaining required acceptance and direct reporting |
-| [delivery-architect](skills/delivery-architect/SKILL.md) | Independent high-level judgment of goals, assumptions, simplicity and evolution |
-| [delivery-prepare](skills/delivery-prepare/SKILL.md) | Prepare an unresolved substantial request while preserving settled decisions |
-| [delivery-work-chat](skills/delivery-work-chat/SKILL.md) | Return one bounded assignment's fixed artifacts and actual evidence |
-| [delivery-qa](skills/delivery-qa/SKILL.md) | Independently derive and judge product acceptance, coverage and delivery claims |
+| [delivery-start](skills/delivery-start/SKILL.md) | Select a complete release for new unbound work and choose supported model/effort before dispatch |
+| [multi-agent-dev](skills/multi-agent-dev/SKILL.md) | Standalone implementation, debugging, research or artifacts |
+| [delivery-workflow](skills/delivery-workflow/SKILL.md) | Choose a substantial delivery role when genuinely unclear |
+| [delivery-pm](skills/delivery-pm/SKILL.md) | Sequence, supervise, integrate and obtain required acceptance |
+| [delivery-architect](skills/delivery-architect/SKILL.md) | Independently challenge goals, assumptions, complexity and technical routes |
+| [delivery-prepare](skills/delivery-prepare/SKILL.md) | Clarify an unresolved request without authorizing implementation |
+| [delivery-work-chat](skills/delivery-work-chat/SKILL.md) | Complete a bounded assignment and return fixed evidence |
+| [delivery-qa](skills/delivery-qa/SKILL.md) | Independently derive acceptance and evaluate the fixed result |
 
-Roles are responsibilities, not seven mandatory resident agents. PM coordinates internally and reports directly to the user; an external human-user proxy is optional, never an internal monitor, required relay or recovery fallback. QA is not a second PM. Architect does not become a routine approval layer or the integrator.
+These are responsibilities, not eight resident agents. PM owns execution and integration, Architect authors consequential technical decisions, and QA preserves independent findings. An external user proxy is optional. Start with one role; add workers only when independent contracts and integration capacity make them useful.
 
-Read the selected entry and only references whose triggers apply. Links are not a recursive reading queue. See [context loading](docs/context-loading.md) and [public release changes](docs/changes.md). Private development history is separate and is never required to run these skills.
+Read only the entry and references whose triggers apply. Reuse verified unchanged context; links are not a recursive reading queue. See [loading paths](docs/context-loading.md).
 
-## Install or update
-
-Choose and inspect a reviewed revision of this repository:
+## Use an intact checkout
 
 ```sh
 git clone https://github.com/Cai-Ruihe/delivery-skills.git
 cd delivery-skills
 ```
 
-Install the six `delivery-*` folders with `multi-agent-dev` so relative links resolve. Core can be installed alone. Use your host's skills directory, such as `skills` under `CODEX_HOME` or the user's `.codex` directory.
-
-For a fresh installation, confirm destinations are absent. For an update, back up the actual current folders, including whether the new QA folder already exists, and replace complete chosen folders. Overlaying can retain retired rules. Verify the exact file set and bytes, formats and links; preserve unrelated skills and inspect partial failures before retrying. Rollback must cover the added QA folder too. Follow host discovery/reload behavior; installation promises no live-context refresh, scheduler or recovery mechanism.
-
-Conditional preparation/design workflows may use separately available `grill-with-research`, `prepare-work-spec` or `split-work-into-tickets`; they are not startup dependencies. Report an unavailable required capability rather than claiming it was used.
-
-## Synthetic examples
+Open this checkout as the task workspace and point the agent to the relevant entry, for example:
 
 ```text
-Use $multi-agent-dev to fix a defect in this sample calculator and verify the relevant local result. Zero workers is valid.
-Use $delivery-pm to integrate this sample importer through its required entry and report the actual consumer result.
-Use $delivery-architect to independently compare local repair, boundary consolidation and mechanism replacement for this sample configuration problem.
-Use $delivery-qa to derive checks from the approved sample requirements before inspecting the fixed candidate and author verdict.
-Use $delivery-work-chat to complete this bounded parser assignment and return fixed evidence to its integration owner.
+Read skills/multi-agent-dev/SKILL.md, fix the defect in this synthetic calculator, and verify the relevant local result. Zero workers is valid.
+Read skills/delivery-pm/SKILL.md for this approved sample importer. Deliver its normal input-to-consumer path and distinguish local checks from acceptance.
+Read skills/delivery-architect/SKILL.md to compare local repair, boundary consolidation and mechanism replacement for this sample configuration problem.
+Read skills/delivery-qa/SKILL.md and derive checks from these approved synthetic requirements before inspecting the candidate.
 ```
 
-## Evidence and authority
+Keep `MANIFEST.json` beside `skills/`. Its paths are relative to `skills/`; entry navigation, release bindings and optional helpers depend on the complete layout. Do not scatter selected folders while retaining `delivery-start`, or mix scripts from another release. For host-wide discovery, use the host's supported installation method with a preserved complete release directory and a selector that points to it. This repository does not install itself or rewrite existing host configuration. Direct file-based use of the intact checkout needs no private installer or owner-specific files.
 
-Defaults remain **GPT-6.1-Sol / medium** for the orchestrator and **GPT-6-Luna / max** for workers; owner/project/host policy prevails. Requested profiles are not effective-identity proof. Existing specialized role UI/policy settings are retained. No role grants access, deployment, retries, extensions or external effects.
+For an update, first recover the current task's complete binding and pending effects. Keep active tasks on that tree. Select a reviewed complete new revision only for new unbound work or a specifically authorized safe transition. Back up actual previous files before any authorized replacement; a Git checkout alone is not a rollback of external effects.
 
-One execution loop, one product-acceptance protocol and conditional host-continuity detail replace overlapping responsibilities. Product checks occur at plan, first real flow and final candidate when applicable; these opportunities can coincide. QA retains scoped findings and accepts fixes or counterevidence. Local checks, deployment and actual product acceptance remain different claims. Authorized verification deployment may precede a final consumer verdict; missing product evidence remains open.
+## Runtime and optional helpers
 
-User-required three-hour independent Architect checkpoints, including HOLD, remain binding; prompts create no wakeup guarantee. Existing safety, single-writer, uncertain-send, cumulative-budget and expiry controls remain. Ordinary already-authorized reads or dependency acquisition need no extra role approval. Unknown effects cannot be automatically replayed. Stopping development is not evidence that resource billing stopped.
+The Markdown skills work without a scheduler, native Goal API or local controller. Requested native actions require the actual host's supported interface and current authority. A document is not a native Goal, a queued request is not execution, and a local PASS is not a product result.
 
-The optional [controlled local entry](skills/delivery-workflow/references/delivery-step.md) composes fixed-input checks, native reviewer observation, report consumption and a bounded local Python test. [Caller contracts](skills/delivery-workflow/references/caller-contract.md) add opt-in task and release bindings. These helpers do not intercept arbitrary tools, authenticate declarations or grant authority. They are unnecessary for a simple standalone edit.
+The Python helpers in `skills/` are optional selected local controls, not a general deployment service. They use Python 3.11+ and the standard library; control files using `fcntl` require a compatible POSIX host. The seven CLI scripts expose local `--help` entries; `workflow_ops.py` is an internal module loaded by `delivery_step.py`, not a standalone CLI. A CLI help call does not launch a model or production action:
 
-Validation is limited to static review, targeted synthetic checks and bounded independent probes. Earlier revisions include limited actor observations with omissions retained in the public change record. No general autonomous-delivery, production, race-proof sandbox, cold-wakeup or efficiency claim is made. Private fixtures, answers and review evidence are not distributed.
+```sh
+python3 -I -B skills/delivery-workflow/scripts/delivery_guard.py --help
+```
 
-## Maintenance and privacy
+Use documented input contracts before effects. The model-catalog adapter additionally needs a compatible Codex CLI; unsupported capture/profile/native routes remain explicit gaps, not permission to install tools, change accounts or bypass refusal. Model preferences are requests, not guarantees of availability or effective runtime identity. Existing task choices and actual user/host policy prevail.
 
-Before changing the suite, consult applicable owner-designated history under local access policy and record reasons, human direction, superseded approaches, lessons and actual validation limits. Missing private history is a stated maintenance gap, not a runtime prerequisite. Private histories, internal sources, reviews, backups, real cases and evaluation fixtures/oracles/runs stay out of this repository and public packages. Only generic instructions and synthetic examples belong here.
+The suite supports small real vertical slices, recomputation after qualified result consumption, original-owner recovery without duplicate effects, and independent evidence-based acceptance. Facts, hypotheses and inferences stay distinct. Preserve real permissions, budgets, deadlines, single writers, refused/unknown operations and cleanup. A user-requested review cadence is binding, but prompts install no wakeup or notification guarantee. Stopping development does not stop resource billing.
+
+## Scope and evidence limits
+
+Public instructions, schemas and source code expose local mechanisms; they do not prove autonomous PM performance, host admission, production success, global locks or measured efficiency. Local inputs and hashes do not authenticate user grants or native identities. Verify the real consumer at the requested scope.
+
+Only generic instructions and clearly synthetic examples belong here. No private retrospective, charter, project evidence, review answers, fixtures/oracles/runs, backups or credentials are distributed. Missing private history is a maintenance disclosure, not a runtime dependency. See [public changes](docs/changes.md), [security](SECURITY.md) and [source notices](NOTICE.md).
 
 ## License
 
-[MIT](LICENSE). Preserve the inherited [core MIT notice](skills/multi-agent-dev/LICENSE). See [NOTICE](NOTICE.md) and [SECURITY](SECURITY.md).
+[MIT](LICENSE). Preserve the inherited [core MIT notice](skills/multi-agent-dev/LICENSE). External sources retain their own terms.

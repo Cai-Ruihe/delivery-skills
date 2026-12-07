@@ -1,39 +1,38 @@
-# Conditional context loading
+# Progressive context loading
 
-Package navigation only, not mandatory agent context. Start with one selected entry and load a reference only when its actual trigger applies. Reuse verified unchanged text/state; recover necessary context after compaction or change. No transitive reading sweep.
+Start from the requested role or `delivery-start` for genuinely new unbound work. Load only triggered references; a link is not an instruction to read every sibling or recursively follow the graph. Reuse unchanged applicable material. Read original task evidence as needed, never private owner history as a runtime requirement.
 
-| Current trigger | Normative home |
-|---|---|
-| Substantial/ongoing work, multiple dependencies or coordination | [Execution loop](../skills/multi-agent-dev/references/execution-loop.md) |
-| Value conflict, unfamiliar premise or foundational design | [Philosophy](../skills/multi-agent-dev/references/philosophy.md) |
-| Complex uncertainty or recurrence needing references | [Research](../skills/multi-agent-dev/references/research.md) |
-| Delegation, contact, result handback or independent review organization | [Delegation](../skills/multi-agent-dev/references/delegation.md) |
-| Actual runtime/source/consumer seam or consequential acceptance | [Verification](../skills/multi-agent-dev/references/verification.md) |
-| Authority conflict, failed repair, unknown effect, busy writer or stop | [Recovery](../skills/multi-agent-dev/references/recovery.md) |
-| Required checkpoint or corrective follow-through | [Reflection](../skills/multi-agent-dev/references/self-review.md) |
-| New/changed/incomplete project authority or records | [Contract](../skills/delivery-workflow/references/contract.md) |
-| Independent product checks, applicable nodes or disputed findings | [Product acceptance](../skills/delivery-workflow/references/product-acceptance.md) |
-| Consequential architecture or recurring structural diagnosis | [Architecture method](../skills/delivery-workflow/references/architecture-method.md) |
-| Terminal-PM continuation or host control responsibility | [Runtime continuity](../skills/delivery-workflow/references/runtime-continuity.md) |
-| Actual local guarded handoff and result consumption | [Delivery step](../skills/delivery-workflow/references/delivery-step.md) |
-| New guarded record construction or record-field diagnosis | [Guard records](../skills/delivery-workflow/references/guard-records.md) |
-| Selected bounded Python test | [Bound local step](../skills/delivery-workflow/references/bound-local-step.md) |
-| Adopted task context or uncertain actual caller fields/paths | [Caller contract](../skills/delivery-workflow/references/caller-contract.md) |
-| Reviewer route or native terminal observation | [Review channels](../skills/delivery-workflow/references/review-channels.md) |
-| Receiving a fixed independent result | [Result consumption](../skills/delivery-workflow/references/result-consumption.md) |
-| Stop, resume, handoff or other changed transition | [Transition checks](../skills/delivery-workflow/references/transition-checks.md) |
-| Internal management review ownership | [Management review](../skills/delivery-workflow/references/management-review.md) |
+The following are illustrative paths for their stated scope, not mandatory file bundles. Counts are whitespace-delimited words and bytes of the listed files, not model tokens or measured efficiency. Fresh authority, an actual Goal, deployment or a runtime/permission issue can trigger additional specific references.
 
-## Illustrative cold loading paths
+| Scenario | Listed files | Words | UTF-8 bytes |
+|---|---:|---:|---:|
+| Small standalone task | 2 | 572 | 4306 |
+| PM ordinary ongoing delivery | 5 | 2115 | 16954 |
+| Consequential architecture investigation | 5 | 1929 | 15210 |
 
-Counts include headings/frontmatter and use whitespace words, not tokens, billing or measured host exposure. Task evidence and tool context are additional. These paths assume no other trigger; follow actual entry instructions when one applies.
+## Small standalone task
 
-| Scenario | Files / words |
-|---|---:|
-| Clear small local task: core | 1 / 236 |
-| Ordinary PM progression: PM, core, execution loop; other conditions already known | 3 / 983 |
-| Complex architecture investigation: Architect, contract, philosophy, method, research, verification | 6 / 2,145 |
+- [multi-agent-dev/SKILL.md](../skills/multi-agent-dev/SKILL.md)
+- [multi-agent-dev/references/evidence-communication.md](../skills/multi-agent-dev/references/evidence-communication.md)
 
-Helper documentation is additional only when adopting or diagnosing that entry. Scripts need not be loaded in full to invoke them, but inspect relevant implementation when a defect or trust boundary requires it. Warm reuse means no reread, not zero retained context.
+## PM ordinary ongoing delivery
 
-Conditional links can form cycles; they are navigation, not instructions to traverse the graph. Shared rules have one home. Background research, history, internal reviews and test evidence are never default runtime context. These counts do not establish measured token savings or delivery speed.
+- [delivery-pm/SKILL.md](../skills/delivery-pm/SKILL.md)
+- [multi-agent-dev/SKILL.md](../skills/multi-agent-dev/SKILL.md)
+- [multi-agent-dev/references/execution-loop.md](../skills/multi-agent-dev/references/execution-loop.md)
+- [multi-agent-dev/references/evidence-communication.md](../skills/multi-agent-dev/references/evidence-communication.md)
+- [delivery-workflow/references/ready-work.md](../skills/delivery-workflow/references/ready-work.md)
+
+## Consequential architecture investigation
+
+- [delivery-architect/SKILL.md](../skills/delivery-architect/SKILL.md)
+- [delivery-workflow/references/architecture-method.md](../skills/delivery-workflow/references/architecture-method.md)
+- [multi-agent-dev/references/philosophy.md](../skills/multi-agent-dev/references/philosophy.md)
+- [multi-agent-dev/references/research.md](../skills/multi-agent-dev/references/research.md)
+- [multi-agent-dev/references/evidence-communication.md](../skills/multi-agent-dev/references/evidence-communication.md)
+
+The standalone path needs no PM/Architect/QA, graph or worker. For ordinary PM work, setup/change-specific contracts and acceptance references apply only at their actual triggers. Architecture investigation keeps an independent view, resolves the decision-relevant uncertainty and hands an executable judgment to the PM; it is not a second integration owner.
+
+Shared rules have one maintained body. Evidence communication is short and common; private cases, logs, research background and review answers are not startup loading and are not part of this distribution. Optional helpers run from their selected complete tree with declared inputs; a helper path does not require loading all its schemas or invoking it on every task.
+
+Keep `MANIFEST.json` and `skills/` together. The selector, role entries, core and helper release must remain compatible. Host discovery or copying files does not establish actual runtime consumption, automatically refresh existing conversations or migrate task bindings.

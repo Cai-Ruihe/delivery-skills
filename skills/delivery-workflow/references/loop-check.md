@@ -1,0 +1,16 @@
+# Offline check for a selected structured handoff
+
+Use only when an appointed method/decision handoff already has suitable local records. Product QA continues through [result handling](result-consumption.md). Reuse the current record or a local projection from it, never an event's own claim to be current. Select the same release and pin its script and companion from its manifest.
+
+```sh
+python3 -I -B RELEASE/skills/delivery-workflow/scripts/loop_check.py \
+  --root TASK_ROOT --control CURRENT.json --request REQUEST.json
+```
+
+All paths are inside the task root. Fixed refs have path, bytes and sha256. Control holds schema `delivery.loop-check.v1`, binding with project/round/release/generation, owner with thread_id/host_id, cancelled, and deadline_utc. Request holds that binding and owner, kind and use. Timestamps have explicit offsets. Obtain owner, effective scope and observation from their original sources.
+
+**Evaluation.** Control adds author, evaluator, candidate_refs and report_ref. Fixed report has binding, author, evaluator, candidate_refs, evidence_ref, verdict (accept, limited, fail, unverified), and accepted_scopes for positive findings. Request kind is evaluation. Use read to receive verified report bytes. The owner reads them and records a scoped disposition in existing state. For adoption_basis add scope to the request and disposition_ref to control. Fixed disposition pins binding, owner, report_ref, choice accept_scope, scope and reason_ref. An accepted scope is an exact identifier. Check actual independence, limitations and current adoption authority separately.
+
+**Decision.** Control adds decision_ref. The fixed decision has binding, recipient, kind (selection, preference, one_action, standing_rule), valid_until_utc and source_ref for the original user's message. Request kind is decision. Use read to receive verified source bytes and confirm classification. For check_action supply an exact action with operation, target and scope. A one_action record and the original preparation must carry the same action. Operation and target are nonempty strings. Scope retains its source-defined JSON value. Array order and type matter, object key order does not. The helper never treats a Boolean as a number or a list as a string. Control adds prepared_action, prepared_utc, preparation_ref, start_by_utc and attempt_state. Set attempt_state to none only when the original ledger supports it. Pending, unknown or prior attempts require reconciliation, including when another trigger arrives. Handle late starts via existing closeout.
+
+Program rules check declared identities, references, deadlines and equality. The host supplies identity, delivery, actual scheduling and effects. People or models judge intent, evidence, cost and readiness. Verify the bytes as supplied, then record actual human input consumption, action results and method adoption separately. Exit 0 presents fixed evidence or consistency. Exit 2 refuses the handoff. For authorized settlement, read can return the same fixed evidence as DECISION_SETTLEMENT_READ or REVIEW_SETTLEMENT_READ after expiry or cancellation. Active checks still refuse, and stale bindings never load artifacts. This check performs no write, claim, send, schedule or grant. Use the existing guarded path and action-specific authority when performing any effect.

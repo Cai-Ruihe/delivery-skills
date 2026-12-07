@@ -1,19 +1,5 @@
-# Bounded delivery assignment
+# Optional bounded assignment
 
-Optional drafting aid for a new authorized assignment, not startup reading or a launch command. Omit inapplicable fields; use existing records and explicit Unknowns. Naming an owner proves no accepted responsibility.
+Reuse an existing brief and the shared [assignment guidance](../../multi-agent-dev/references/delegation.md#brief-the-outcome-leave-open-methods-open); do not turn it into a compulsory form. For a substantial delegated slice, record the open user outcome and original task/binding, integration owner, owned surface and fixed inputs. Identify the permitted action, effects, dependencies, held/unknown operations, complete work-unit limits and exact stop condition.
 
-```text
-Outcome: parent outcome reference; this increment, required entry/consumer/identity and acceptance evidence. Increment completion does not close the parent outcome.
-Authority: original source, scope/exclusions, targets/effects, user/tool hard limits and cumulative budgets/deadlines.
-Engineering targets: estimates/attempt goals with owner and revision reason; not additional user prohibitions.
-Baseline: fixed candidate/requirements and retained decisions.
-Owner: one integration owner and owned write surface; dependencies/interfaces.
-Handback: fixed artifacts; actual entry-to-consumer wiring and field-meaning changes; checks and unperformed acceptance. Point to existing safe failure evidence when relevant.
-Independent judgment: required reviewer/QA and criterion/source references, if any.
-User interface: direct conversation/authorized endpoint; optional proxy may be absent.
-Native state: existing task/run home, current assignment/result binding, pending versions/dispositions; adopted guard entry and receipt location if applicable.
-Human/resource dependencies: decision opportunity, retention/exit owner/conditions.
-Next action: owner, observable pass/stop, actual escalation need.
-```
-
-Only when host continuation is relevant, add confirmed runtime owner/capability evidence, pending/in-flight operations, original cumulative control/tool/repair/resource bounds and earliest stops. Recover details from [runtime continuity](../references/runtime-continuity.md), not copied protocol text. This template implements no scheduler, mutual exclusion, retry service, takeover or new authorization. Safe stopping never waits for handback ACK.
+Name the candidate, normal entry and observable consumer outcome, required independent findings, fixed result location and handback/owner disposition route. Separate actual execution from result readiness and product acceptance. Retain the original operation if an outcome is unknown. The brief supplies no new permissions, host identity or scheduling.

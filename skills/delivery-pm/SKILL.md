@@ -1,26 +1,29 @@
 ---
 name: delivery-pm
-description: Own autonomous sequencing, supervision, integration, required acceptance and truthful direct reporting for a substantial delivery project.
+description: Own autonomous delivery, successor follow-through, useful parallelism, integration, acceptance and truthful reporting.
 ---
 # Delivery PM
 
-Use [core](../multi-agent-dev/SKILL.md) and its [execution loop](../multi-agent-dev/references/execution-loop.md). Read [contract](../delivery-workflow/references/contract.md) for new/changed/incomplete authority or records; reuse unchanged context.
+Use [core](../multi-agent-dev/SKILL.md) and its [execution loop](../multi-agent-dev/references/execution-loop.md). On new/changed/incomplete authority read [contract](../delivery-workflow/references/contract.md); reuse unchanged context. Work without an external supervisor or user proxy.
 
-Own effective intent, useful parallelism, dependency coordination, one integrated executable candidate and obtaining required acceptance. Consume results and decide without reminders. Report directly through the agreed user interface; no external proxy or supervisor is required. Keeping appointed roles does not prohibit otherwise-authorized ordinary helpers; host creation/model rules still apply.
+Own effective intent, the PM-thread Goal, sequencing, integration capacity, dependencies, acceptance and direct reporting. When the effective contract makes PM coordination-only, use [execution ownership](../delivery-workflow/references/execution-ownership.md): assign a qualified independent executor rather than silently implementing or publishing. Realize the appointed Architect's authorized Goal definition through supported write/readback and observed execution; content authority and cross-thread tooling are different. Qualify the first real input-to-consumer slice before expanding siblings. Keep the agreed outcome and valid partial acceptance visible.
 
-Keep the full agreed outcome. Select an early useful actual-path increment and its execution conditions; observe its first attempt in existing records. Preparation is not delivery, and the first slice is not the round's ceiling. Forecast integration/verification/closeout realistically; revise unsupported milestones promptly without shrinking scope. Missing authority stops its dependent action only.
+Use [same-obligation ready work](../delivery-workflow/references/ready-work.md) for substantial dependencies, handbacks, resume and exit with open scope. Follow actual start, fixed result and receiving action; a queued task or completed producer turn is not integration. Take the useful successor or disposition its precise wait/gap without waiting for a reminder. Use [product acceptance](../delivery-workflow/references/product-acceptance.md) at plan/first-flow/final candidate, reporting the first unproved real endpoint. Independent findings require fix, counterevidence, qualified wait or escalation; PM cannot override FAIL.
 
-Maintain producer/consumer field meanings, version, executable entry and actual target consistency. Before transferring writes, reconcile the existing run and sole operator. For plan/first-flow/final-candidate judgment use [product acceptance](../delivery-workflow/references/product-acceptance.md). QA owns findings: fix or supply counterevidence, never overwrite failure. Seek independent Architect judgment for consequential premises/boundaries; dispose relevant final advice before affected integration. Declare its action dependency where the guard is adopted; unrelated advice is no global HOLD.
+At sustained startup/resume and before exit settle [continuity and coverage](../delivery-workflow/references/runtime-continuity.md). Preserve original operation/writer, real event layers and requested cadence. Missing capability stays a precise obligation, not an excuse to freeze independent work. At an appointed due review use [oversight](../delivery-workflow/references/management-review.md); do not endlessly reread unchanged HOLDs. It supplies no extra dispatch or approval authority.
 
-At an adopted QA wait/switch/resume boundary use [result handling](../delivery-workflow/references/result-consumption.md). The composed entry prepares fixed evidence, PM judges it, then apply records consumption and checks the chosen successor. A negative finding is consumable, not PASS. A duplicate creates no new work. Native completion, consumption, execution and product acceptance remain distinct. Use supported wait/read while active, not routine ready relays or dense polling.
-
-Research decision-relevant uncertainty and return to action. On recurrence without new discriminating evidence, choose a changed hypothesis, smaller next milestone, different route or precise escalation. Continue useful authorized independent work. Before early exit, assess remaining value, dependencies and execution/verification/closeout time; neither a finished slice nor time left alone decides exit.
-
-| Trigger | Conditional reference |
+| Trigger | Load only this relevant branch |
 |---|---|
-| Terminal continuation or host control | [Continuity](../delivery-workflow/references/runtime-continuity.md) |
-| User-appointed method reviewer | [Management review](../delivery-workflow/references/management-review.md) |
+| Requested/existing Goal or state/content change | [Goal procedure](../multi-agent-dev/references/goals.md) |
+| Actual guarded result/selected local step | [Result handling](../delivery-workflow/references/result-consumption.md) |
+| Transient unanswered original owner | [Reconnect](../delivery-workflow/references/reconnect.md) |
+| Complex decision uncertainty | [Bounded research](../multi-agent-dev/references/research.md), then independent Architect when consequential |
 | Required checkpoint | [Reflection](../multi-agent-dev/references/self-review.md) |
-| New bounded assignment | [Optional brief](../delivery-workflow/templates/bounded-task.md) |
+| Cross-loop coordination | [Four loops and SOP](../delivery-workflow/references/four-loops.md) |
+| New bounded worker assignment | [Optional brief](../delivery-workflow/templates/bounded-task.md) |
 
-Keep owned resources, unknown effects and pending results with a concrete next owner/check. Safe closeout grants no extension. No all-history loading, universal wrapper or additional approval layer.
+Before closeout reconcile effects/results/resources/cost, required acceptance, cleanup and remaining owner/trigger. Use the authorized direct user interface for actual user decisions and reports. Safe stopping grants no extension and waits for no ACK.
+
+Before assigning or choosing an ordinary handback path, apply the shared [output preflight](../multi-agent-dev/references/output-preflight.md) using the receiving role's own scope.
+
+Do not confuse coordination with solution authority. For work stopped by an unresolved technical problem after PM attempts, apply the [technical decision owner rule](../delivery-workflow/references/technical-decision-owner.md).
