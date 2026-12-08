@@ -83,7 +83,7 @@ def decimal_value(value):
         raise Refused('STOP_AFFECTED', 'CUMULATIVE_COST_UNKNOWN')
 
 
-RELEASE_VERSION = 'delivery-skills-2026-12-04-r1'
+RELEASE_VERSION = 'delivery-skills-2026-12-08-r1'
 
 
 class Context:

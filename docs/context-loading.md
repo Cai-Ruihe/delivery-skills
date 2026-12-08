@@ -6,9 +6,9 @@ The following are illustrative paths for their stated scope, not mandatory file 
 
 | Scenario | Listed files | Words | UTF-8 bytes |
 |---|---:|---:|---:|
-| Small standalone task | 2 | 572 | 4306 |
-| PM ordinary ongoing delivery | 5 | 2115 | 16954 |
-| Consequential architecture investigation | 5 | 1929 | 15210 |
+| Small standalone task | 2 | 601 | 4506 |
+| PM ordinary ongoing delivery | 5 | 2215 | 17839 |
+| Consequential architecture investigation | 5 | 1865 | 14791 |
 
 ## Small standalone task
 

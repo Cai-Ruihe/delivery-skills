@@ -1,11 +1,11 @@
 {
-  "version": "delivery-skills-2026-12-04-r1",
+  "version": "delivery-skills-2026-12-08-r1",
   "distribution": "public",
   "files": [
     {
       "path": "delivery-architect/SKILL.md",
-      "bytes": 4068,
-      "sha256": "5f9a3aa5ed17ed718f550f0c35749b758fc0aea8d71ec0b63c34a270816b2c5d"
+      "bytes": 3649,
+      "sha256": "18034628dae627154d27b8b1a7ffa28b6e3b5387bf2b2839ad877316053e7538"
     },
     {
       "path": "delivery-architect/agents/openai.yaml",
@@ -14,8 +14,8 @@
     },
     {
       "path": "delivery-pm/SKILL.md",
-      "bytes": 3730,
-      "sha256": "ea5d3deaf8a33d43f7e76851d6bc705bd2a2f8c02748fb14029f70e562b79004"
+      "bytes": 3872,
+      "sha256": "f20aa9fff54f62a9dc0929b998f572f68d5d8aa173bd60fd47226f4b326936ef"
     },
     {
       "path": "delivery-pm/agents/openai.yaml",
@@ -44,8 +44,8 @@
     },
     {
       "path": "delivery-start/SKILL.md",
-      "bytes": 4571,
-      "sha256": "b76fdf83e97a8f093b00cef12247d8e9e8bd8fb1f2974284c1b440af540c9177"
+      "bytes": 4337,
+      "sha256": "bfc61f793bf9cf66d969156ad30e1040d6428be88f400624f1e294fb5bac6b0d"
     },
     {
       "path": "delivery-start/agents/openai.yaml",
@@ -159,8 +159,8 @@
     },
     {
       "path": "delivery-workflow/references/management-review.md",
-      "bytes": 4413,
-      "sha256": "f0cf2ef2b6af866f8ea30c5e7d00083b69355251682c4e10dc0d77b546b54084"
+      "bytes": 6315,
+      "sha256": "98ae1858581286b5170241db2775fdfe80e87a3693ac2e8a3d4ea77cd01b57c4"
     },
     {
       "path": "delivery-workflow/references/product-acceptance.md",
@@ -169,8 +169,8 @@
     },
     {
       "path": "delivery-workflow/references/ready-work.md",
-      "bytes": 3422,
-      "sha256": "bae3b431d3bee42c5e06bf57dfca730ad8610f6dcd524bcb1cfa8f8f3a920bd7"
+      "bytes": 3681,
+      "sha256": "31f3b1fe688e49e2af802da6de4ba7a66d126d82098923a6d9e3820cf8fd7705"
     },
     {
       "path": "delivery-workflow/references/reconnect.md",
@@ -199,13 +199,13 @@
     },
     {
       "path": "delivery-workflow/references/skill-evaluation.md",
-      "bytes": 4476,
-      "sha256": "41a517cbc9bea12a58e79eda6c187de748585c47b9f60ebc182c1de61a11354f"
+      "bytes": 5388,
+      "sha256": "0aebf346a8ba1484f0c2106a8dd869dcdeb44e96cd81dc52606dc9cc79fb11a9"
     },
     {
       "path": "delivery-workflow/references/technical-decision-owner.md",
-      "bytes": 1517,
-      "sha256": "040a9a87f23c976b55e42df8f57f5a5923ac73b36c9746a44d6fdcc7ad503f46"
+      "bytes": 1826,
+      "sha256": "69566e4eb058dde2e0ada3f84c89096579e2ffe6ed42752974f632170b79b278"
     },
     {
       "path": "delivery-workflow/references/transition-checks.md",
@@ -245,7 +245,7 @@
     {
       "path": "delivery-workflow/scripts/continuation_step.py",
       "bytes": 70916,
-      "sha256": "bad4dfac93ed06371da475a21e08ad257dc7e07452d67c6961e31a5df8afd107"
+      "sha256": "b7dde240ab75b2951d6b121d27038d5e6a760edbc35f6caf51930b67935af275"
     },
     {
       "path": "delivery-workflow/scripts/coverage_step.py",
@@ -255,7 +255,7 @@
     {
       "path": "delivery-workflow/scripts/delivery_guard.py",
       "bytes": 79351,
-      "sha256": "44280f1f4f05ca366a7ceeac9ef532d8ae7dd940b5818633b150c542f96d93bc"
+      "sha256": "2964d3397872daddcb48df493ed808864c0b95d2d16483b25ab905579912c42f"
     },
     {
       "path": "delivery-workflow/scripts/delivery_step.py",
@@ -289,8 +289,8 @@
     },
     {
       "path": "multi-agent-dev/README.md",
-      "bytes": 2543,
-      "sha256": "0da17dca6c772282ee95012500ae9fdafda7cfdf2b2232c8e3cce46c0f32adb3"
+      "bytes": 2691,
+      "sha256": "8aef365d8f36fc9b88af115936320138cebe5876704c692ca925e25d11b4a3ff"
     },
     {
       "path": "multi-agent-dev/SECURITY.md",
@@ -299,8 +299,8 @@
     },
     {
       "path": "multi-agent-dev/SKILL.md",
-      "bytes": 2353,
-      "sha256": "cbf1f4029fe0433a0cf8eef238737425d6122ddf9755c3f4e0c85eaf8ac028f0"
+      "bytes": 2553,
+      "sha256": "263a5f246de260c699f81b620e88257f64d47a859f03cf9449a026f5d363b5d6"
     },
     {
       "path": "multi-agent-dev/agents/openai.yaml",
@@ -309,8 +309,8 @@
     },
     {
       "path": "multi-agent-dev/references/delegation.md",
-      "bytes": 7949,
-      "sha256": "2a5310f5335e71a73c3ed562760099028f0fb69f95e6188897a0a3722d4f6b92"
+      "bytes": 10512,
+      "sha256": "e2d7aadcda88f123b64f04fd3af7ab93e477a6593e772a830c86790fe05ce39e"
     },
     {
       "path": "multi-agent-dev/references/evidence-communication.md",
@@ -319,8 +319,8 @@
     },
     {
       "path": "multi-agent-dev/references/execution-loop.md",
-      "bytes": 5496,
-      "sha256": "4d01c3fc84e79941f7188faf7b6af0c7842df0cad6aabd43c367f5c0c41444f9"
+      "bytes": 5780,
+      "sha256": "c28201004f2b6f7a6ec0d121b6749c55946996aa2bcd880b94920ce98d0c49f1"
     },
     {
       "path": "multi-agent-dev/references/goal-changes.md",
@@ -334,8 +334,8 @@
     },
     {
       "path": "multi-agent-dev/references/model-profiles.md",
-      "bytes": 4317,
-      "sha256": "a45ac0fd333b9d13a20d1400499cb3833745c75c7b32286084427337a88cc11c"
+      "bytes": 4428,
+      "sha256": "d2cf1d39e7538c200276bb6c3a5be24b67d44eb92427334912b2e09633fafa01"
     },
     {
       "path": "multi-agent-dev/references/model-records.md",
@@ -380,8 +380,8 @@
     {
       "path": "multi-agent-dev/scripts/model_profile.py",
       "bytes": 12646,
-      "sha256": "47d4b7cb204deca6d2569579eaca589578afee6e42e9734e2e851335a100d8e4"
+      "sha256": "ab6ec9f8109605f94f38910ba0e4a90c2efcdc011288202e4e1c5856ff34f8a3"
     }
   ],
-  "tree_sha256": "d42080f02563afb90b8506f702372d8d1a20102127691877c569720d4610267b"
+  "tree_sha256": "95539267dfc65f4b9d28c2144593e66a3c60112071df26142d85d6f88e213e86"
 }

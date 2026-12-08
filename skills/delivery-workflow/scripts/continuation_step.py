@@ -11,7 +11,7 @@ import stat
 import tempfile
 from pathlib import Path
 
-VERSION = 'delivery-skills-2026-12-04-r1'
+VERSION = 'delivery-skills-2026-12-08-r1'
 BINDING = ('project', 'round', 'release', 'generation', 'pm', 'architect')
 
 class Invalid(Exception):

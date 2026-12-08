@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-VERSION = 'delivery-skills-2026-12-04-r1'
+VERSION = 'delivery-skills-2026-12-08-r1'
 FAMILIES = {'astra': (6, 2), 'sol': (6, 2), 'luna': (6, 0)}
 DEFAULTS = {'worker': ('luna', 'max'), 'orchestrator': ('sol', 'medium')}
 EFFORTS = {'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'}

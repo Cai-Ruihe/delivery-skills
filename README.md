@@ -1,6 +1,6 @@
 # Delivery Skills
 
-**Public distribution: delivery-skills-2026-12-04-r1.** Eight callable entries support observable delivery, independent technical judgment and useful parallel work. The core also handles small tasks without PM, Architect, QA or workers.
+**Public distribution: delivery-skills-2026-12-08-r1.** Eight callable entries support observable delivery, independent technical judgment and useful parallel work. The core also handles small tasks without PM, Architect, QA or workers.
 
 ## Choose the smallest useful entry
 

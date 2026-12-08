@@ -2,6 +2,18 @@
 
 This is a public feature summary, not a private development history, incident report or evaluation record.
 
+## delivery-skills-2026-12-08-r1 — public distribution
+
+- Dispatch an outcome-changing action for action goals; consume qualified existing evidence or perform the authorized observation instead of ending at an unchanged lookup.
+- Give a missing actor, identity or route an existing responsible owner and a bounded request. Preserve original-operation reconciliation, refusals, pauses and disjoint authorized work.
+- Pass fixed results to the role that must dispose of them; supervise its actual receiving action rather than repeatedly asking the holder.
+- Set missing due points prospectively. Count a due action opportunity only when it arrives and the responsible role could act.
+- Separate evidence needed for causal claims from reversible maintenance of directly demonstrated rule defects. Preserve useful scoped observations when experiments cannot establish a version effect.
+- Remove a core-to-delivery dependency, consolidate duplicate responsibility and model-profile text, generalize proxy-specific labels, and synchronize release labels.
+- Permit an explicitly authorized owner-selected release transition at a safe start or resume with no pending or unknown effect; preserve existing bindings otherwise.
+
+These are instruction and packaging changes. Static checks and local fixtures do not establish improved autonomous behavior, broad adoption or product acceptance.
+
 ## delivery-skills-2026-12-04-r1 — public distribution
 
 - Add a complete-release selector for new unbound work while retaining existing task bindings.
